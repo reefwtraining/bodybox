@@ -342,10 +342,11 @@ async function athPlan(r){
   if(AD.cache[r.id] !== undefined) return AD.cache[r.id];
   let out = { me: null, items: [] };
   try{ const s = await getDoc(doc(fs, 'data', 'users', r.id, 'bodybox')); if(s.exists()){ const j = JSON.parse(s.data().json || '{}'); out.me = j.me || null; out.qa = (j.A && j.A.qa) || {}; out.A = j.A || null;
-      const I = CAL.ind, ka = j.ka; if(I && out.me && ka && I.ath && I.ath[out.me]){
+      const I = CAL.ind, ka = j.ka || r.ka; out.me = out.me || r.meId || null; if(I && out.me && ka && I.ath && I.ath[out.me]){
         const k = await crypto.subtle.importKey('raw', b64d(ka), 'AES-GCM', false, ['decrypt']); const box = I.ath[out.me].d;
         const p = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv: b64d(box.iv) }, k, b64d(box.ct))));
         out.items = (p.items || []).filter(it => !it.who || it.who.includes(out.me)); } } }catch(e){}
+  if(!out.items.length && r.ka && r.meId && CAL.ind && CAL.ind.ath && CAL.ind.ath[r.meId]){ try{ const k = await crypto.subtle.importKey('raw', b64d(r.ka), 'AES-GCM', false, ['decrypt']); const box = CAL.ind.ath[r.meId].d; const p = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv: b64d(box.iv) }, k, b64d(box.ct)))); out.me = r.meId; out.items = (p.items || []).filter(it => !it.who || it.who.includes(out.me)); }catch(e){} } /* Nov 29: members/{uid}.ka works before they open the app */
   out.res = Object.assign({}, (out.A && out.A.indr) || {});
   ((out.A && out.A.personal) || []).forEach(x => { if(x && x.src && (!out.res[x.src] || (x.t||0) >= (out.res[x.src].t||0))) out.res[x.src] = x; });
   try{ const cs = await getDocs(collection(fs, 'data', 'users', r.id)); cs.docs.filter(d => d.id.startsWith('cl_')).map(d => { try{ return JSON.parse(d.data().json); }catch(e){ return null; } }).filter(Boolean).sort((a, b) => (a.r.t||0) - (b.r.t||0))
@@ -373,10 +374,10 @@ const adLine = (l, lift) => { const t = String(l);
   if(/^\?/.test(t.trim())){ const qp = t.trim().slice(1).split('|').map(x => x.trim()), q = qp[0] || '', ans = ((AD.qa||{})[AD.ds+'|'+q.slice(0, 80)]||{}).a;
     return '<span class="ln ask"><b>Asked:</b> '+esc(q)+' <span class="'+(ans ? 'ans' : 'noans')+'">'+(ans ? esc(ans) : 'No answer yet')+'</span></span>'; } if(/^\*/.test(t.trim())) return '<span class="ln tip">'+esc(t.trim().replace(/^\*\s*/,''))+'</span>';
   return '<span class="ln '+(/:\s*$/.test(t.trim()) && t.trim().length <= 60 ? 'h' : lineCls(t))+'">'+esc(lineTxt(t))+adWeights(t, lift)+'</span>'; };
-function adPart(tag, title, lines, note, mine, lift, itemId){
+function adPart(tag, title, lines, note, mine, lift, itemId, plan){
   const res = itemId ? (AD.res||{})[itemId] : null;
   const logBox = itemId && DAYS_OK ? '<div class="ad-res">'+(res ? '<span class="rv"><b>Result'+(res.coach ? ' (you entered)' : '')+':</b> '+esc(res.s || res.txt || 'Done')+(res.feel ? ' · felt '+esc(res.feel) : '')+(res.note ? ' · '+esc(res.note) : '')+'</span>' : '')+'<button type="button" class="btn ghost sm" data-adlog="'+esc(itemId)+'" data-aduid="'+esc(AD.uid)+'" data-adt="'+esc(title||tag||'')+'" data-adnm="'+esc(AD.nm||'')+'">'+(res ? 'Change result' : 'Enter result')+'</button></div>' : '';
-  return '<div class="ad-part'+(mine ? ' mine' : '')+'"><span class="tg">'+esc(mine ? (tag ? tag+' · just for them' : 'Just for them') : (tag || ''))+'</span>'+(title ? '<span class="ti">'+esc(title)+'</span>' : '')+(lines||[]).map(l => adLine(l, lift)).join('')+(note ? '<span class="nt">'+esc(note)+'</span>' : '')+logBox+'</div>';
+  return '<div class="ad-part'+(mine ? ' mine' : '')+'"><span class="tg">'+esc(mine ? (tag ? tag+' · just for them' : 'Just for them') : (tag || ''))+'</span>'+(title ? '<span class="ti">'+esc(title)+'</span>' : '')+(lines||[]).map(l => adLine(l, lift)).join('')+(plan ? '<span class="nt" style="border-left:3px solid #C8102E;padding-left:8px"><b style="color:#C8102E">Reef\'s Plan:</b> '+esc(plan)+'</span>' : '')+(note ? '<span class="nt">'+esc(note)+'</span>' : '')+logBox+'</div>';
 }
 /* Nov 26: the one-time questionnaire athletes answer when they open the app */
 function intakeHtml(A){
@@ -397,20 +398,23 @@ function adDayHtml(r, plan, ds){
     const off = mine.filter(it => it.pos && it.pos.t === 'replace' && it.skip).length;
     if(e && off >= parts.length && !mine.some(it => !it.skip)){ offList.push(PNAME[pk]); continue; }
     let out = '';
+    mine.filter(it => it.pos && it.pos.t === 'after' && it.pos.i < 0).forEach(it => { out += adPart(it.tag, it.title, it.lines, it.note, true, it.lift, it.id, it.plan); }); /* Nov 29: 'after -1' = top of the tab */
+    if(!e) mine.filter(it => it.pos && it.pos.t === 'replace' && !it.skip).forEach(it => { out += adPart(it.tag, it.title, it.lines, it.note, true, it.lift, it.id, it.plan); });
     parts.forEach((pt, i) => {
       const rep = mine.find(it => it.pos && it.pos.t === 'replace' && it.pos.i === i);
-      if(rep){ if(!rep.skip) out += adPart(rep.tag || pt.tag, rep.title, rep.lines, rep.note, true, rep.lift || pt.lift, rep.id); }
-      else { const pk2 = /warm|cool|mobil|stretch|recover|rest day/i.test(pt.tag||'') || mine.some(it => it.tag === 'Your numbers' && it.pos && it.pos.t === 'after' && it.pos.i === i) ? null : 'part|'+ds+'|'+String(pt.tag||'')+'|'+String((pt.lines||[])[0]||'').slice(0,40);
+      const planIt = mine.find(it => it.pos && it.pos.t === 'plan' && it.pos.i === i);
+      if(rep){ if(!rep.skip) out += adPart(rep.tag || pt.tag, rep.title, rep.lines, rep.note, true, rep.lift || pt.lift, rep.id, rep.plan || (planIt && planIt.plan)); }
+      else { const pk2 = /warm/i.test(pt.tag||'') || mine.some(it => it.tag === 'Your numbers' && it.pos && it.pos.t === 'after' && it.pos.i === i) ? null : 'part|'+ds+'|'+String(pt.tag||'')+'|'+String((pt.lines||[])[0]||'').slice(0,40);
         if(pk2) AD.parts[AD.uid+'|'+pk2] = { lines: pt.lines || [], title: pt.tag || '' };
-        out += adPart(pt.tag, '', pt.lines, '', false, pt.lift, pk2); }
-      mine.filter(it => it.pos && it.pos.t === 'after' && it.pos.i === i).forEach(it => { out += adPart(it.tag, it.title, it.lines, it.note, true, it.lift, it.id); });
+        out += adPart(pt.tag, '', pt.lines, '', false, pt.lift, pk2, planIt && planIt.plan); }
+      mine.filter(it => it.pos && it.pos.t === 'after' && it.pos.i === i).forEach(it => { out += adPart(it.tag, it.title, it.lines, it.note, true, it.lift, it.id, it.plan); });
     });
-    mine.filter(it => !it.pos || it.pos.t === 'end' || (it.pos.t !== 'replace' && it.pos.i >= parts.length)).forEach(it => { out += adPart(it.tag, it.title, it.lines, it.note, true, it.lift, it.id); });
+    mine.filter(it => !it.pos || it.pos.t === 'end' || (it.pos.t === 'after' && it.pos.i >= parts.length)).forEach(it => { out += adPart(it.tag, it.title, it.lines, it.note, true, it.lift, it.id, it.plan); });
     const allMine = e && parts.every((pt, i) => mine.some(it => it.pos && it.pos.t === 'replace' && it.pos.i === i));
     if(out) h += '<div class="ad-prog"><p class="pl">'+esc(PNAME[pk])+(e && e.title && !allMine ? ' · '+esc(e.title) : '')+'</p>'+out+'</div>';
   }
   const own = items.filter(it => it.prog === 'own' || !PNAME[it.prog]);
-  if(own.length) h += '<div class="ad-prog"><p class="pl">'+PNAME.own+'</p>'+own.map(it => adPart(it.tag, it.title, it.lines, it.note, true, it.lift, it.id)).join('')+'</div>';
+  if(own.length) h += '<div class="ad-prog"><p class="pl">'+PNAME.own+'</p>'+own.map(it => adPart(it.tag, it.title, it.lines, it.note, true, it.lift, it.id, it.plan)).join('')+'</div>';
   if(offList.length) h += '<p class="ad-off" style="margin-top:10px">Off today: '+esc(offList.join(', '))+'</p>';
   return h || '<p class="ad-off">Nothing programmed for them this day.</p>';
 }
@@ -430,20 +434,56 @@ function adPlan(lines){
   L.forEach(l => { const re = /(\d+)\s*[x×]\s*(\d+)/gi; let m; while((m = re.exec(l))){ const n = +m[1], r = +m[2]; if(n >= 1 && n <= 12 && r >= 1 && r <= 30) for(let i = 0; i < n; i++) per.push({ w: 0, reps: r }); } });
   return per.slice(0, 15);
 }
+/* Nov 29: same score-box rules as the app (copied from app2: setPlan, resSlots, the no-weight rule), so the admin sheet matches what athletes see */
+  function setPlan(lines){
+    const L = [].concat(...(lines||[]).map(l => String(l).split(/\s*·\s*(?=(?:set|#)\s*\d)/i)));
+    const per = []; let wOnly = false; L.forEach(l => { const m = l.match(/^\s*(?:[a-z][a-z ]{0,20}:\s*)?(?:set\s*|#\s*)\d+\s*[·:\-–.]?\s*(\d+)(?!\d)(?!\s*(?:lb|kg))(?:\s*(?:\/\s*\d+)?\s*(?:reps?)?\s*@\s*(\d{2,3})(?:\.\d+)?\s*(%)?)?/i); if(m){ if(!m[2] && +m[1] > 30){ wOnly = true; per.push({ reps: 0, pct: 0, w: +m[1] }); } else if(m[2] && !m[3]) per.push({ reps: +m[1], pct: 0, w: +m[2] }); else per.push({ reps: +m[1], pct: m[2] ? +m[2] : 0 }); } });
+    if(per.length && wOnly){ const sch = setPlan(L.filter(l => !/^\s*(?:[a-z][a-z ]{0,20}:\s*)?(?:set\s*|#\s*)\d+/i.test(l))); const r = sch.length ? sch[0].reps : 0; per.forEach(p => { if(!p.reps) p.reps = r; }); }
+    if(per.length) return per.slice(0, 15);
+    const out = [];
+    (lines||[]).forEach(l => { const re = /(\d+)\s*[x×]\s*(\d+)(?!\d)(?!:\d)(?!\s*(?:min|sec|s\b|'|"|lb|kg))(?:\s*[-–]\s*\d+)?(?:\s*@\s*(\d{2,3})\s*%)?/gi; let m;
+      while((m = re.exec(String(l)))){ const n = +m[1], r = +m[2]; if(n >= 1 && n <= 12 && r >= 1 && r <= 30) for(let i = 0; i < n; i++) out.push({ reps: r, pct: m[3] ? +m[3] : 0 }); } });
+    if(!out.length){ for(const l of L){ const m = l.match(/(\d{1,2})\s+sets?\s+of\s+(\d{1,2})(?!\d)/i); if(m && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 30){ for(let i = 0; i < +m[1]; i++) out.push({ reps: +m[2], pct: 0 }); break; } } }
+    if(!out.length){ for(const l of L){ const m = l.match(/(?:^|\s)(\d{1,2}(?:\s*-\s*\d{1,2}){2,})(?:\s|$)/); if(m){ m[1].split('-').map(x => +x.trim()).forEach(r => { if(r >= 1 && r <= 30) out.push({ reps: r, pct: 0 }); }); break; } } }
+    if(!out.length){ const all = L.join(' '); const m = all.match(/EMOM\s*(?:for\s*)?(\d{1,2})(?!\d)(?!:\d)(?!\s*(?:sec|s\b))/i); if(m && +m[1] >= 2 && +m[1] <= 30 && /jerk|clean|snatch|press|squat|deadlift|thruster/i.test(all)) for(let i = 0; i < +m[1]; i++) out.push({ reps: 1, pct: 0 }); }
+    return out.slice(0, 30);
+  }
+  function resSlots(pt){
+    const L = (pt.lines||[]).map(String), hdr = L.find(l => /^!/.test(l)) || '', top = (pt.tag||'')+' '+hdr, t = top+' '+L.slice(0,3).join(' ');
+    const ok = n => n >= 2 && n <= 12;
+    let m = t.match(/(\d{1,2})\s*[x×]\s*(?:\d{1,2}(?::\d\d)?\s*(?:min|minutes|sec|seconds)\b|:\d\d|\d{1,2}:\d\d|\d{2,4}\s*m\b|\d{1,2}\s*(?:cal|calories)\b)/i) || t.match(/every\s*:?\d{1,2}(?::\d\d)?\s*(?:min(?:utes)?)?\s*(?:x|for)\s*(\d{1,2})\b/i) || t.match(/(\d{1,2})\s*intervals?\b/i);
+    if(m && ok(+m[1])) return { n: +m[1], lab: 'Interval' };
+    m = hdr.match(/^!?\s*(\d{1,2})\s*(rounds?|sets?)\s*(?:x|×|of)\b/i); // '3 Rounds x EMOM 6', '3 Sets of 4 Min AMRAP' = one box per round/set
+    if(m && ok(+m[1])) return { n: +m[1], lab: /^r/i.test(m[2]) ? 'Round' : 'Set' };
+    m = t.match(/EMOM\s*(?:for\s*)?(\d{1,2})(?!\d)(?!:\d)(?!\s*(?:sec|s\b))/i) || t.match(/every minute (?:on the minute )?for\s*(\d{1,2})\b/i) || t.match(/E(\d)MOM\s*(?:x|for)?\s*(\d{1,2})/i);
+    if(m){ const n = m[2] ? Math.floor(+m[2] / 1) : +m[1]; if(n >= 2 && n <= 40) return { n, lab: m[2] ? 'Round' : 'Minute' }; }
+    if(/for time|amrap|max (?:rounds|reps)|emom|rounds? for|cues|plan\b/i.test(top)) return null;
+    const nl = L.filter(l => /^\s*(?:#\s*\d+|set\s*\d+)\b/i.test(l)).length; if(ok(nl)) return { n: nl, lab: 'Set' }; // '#1: 150ft' lines = one box each
+    m = top.match(/(\d{1,2})\s*sets?\b/i) || L.slice(0,3).join(' ').match(/(\d{1,2})\s*sets?\b/i); if(m && ok(+m[1])) return { n: +m[1], lab: 'Set' };
+    m = top.match(/(\d{1,2})\s*rounds?\b/i); if(m && ok(+m[1])) return { n: +m[1], lab: 'Round' };
+    return null;
+  }
+function adClassify(pt){ const hdr = String((pt.lines||[]).find(l => /^!/.test(String(l))) || ''); const emomLift = /emom/i.test((pt.tag||'')+' '+hdr) && /jerk|clean|snatch|press|squat|deadlift|thruster/i.test((pt.tag||'')+' '+hdr), noWt = !emomLift && (/jump|bound|\bhops?\b|toss|throw|sprint|\brun|carry|medley|superset|tri-?set|core|accessory|lower leg|workout|wod|amrap|emom|for time|interval|aerobic|\bmin\b|threshold|engine|cardio|miles|team of|station|express|class timer|\d+ blocks|grit|midline|plyo|sculpt|burnout|finisher|ladder|activate|integration|holds|reset|cues|brick|\d+:\d\d/i.test(pt.tag || '') || /for time|amrap|emom|rounds? for|team of|max (rounds|reps)|\bmin\b|minutes?|\d+:\d\d/i.test(hdr));
+  let plan = noWt ? [] : setPlan(pt.lines); if(!noWt && !plan.length) plan = setPlan([pt.tag || '']); return plan.length ? { k:'sets', plan } : { k:'res', sl: resSlots(pt) }; }
+const AD_NOSCORE = /cool|mobil|stretch|recover|rest day/i, AD_NOBOX = /mobility|stretch|knee pt|rebuild|band work|at home/i;
 function adGuessLift(title){ const t = String(title||'').toLowerCase(); let best = '', len = 0; Object.keys(ADL).forEach(k => { const n = String(ADL[k]).toLowerCase().replace(/^push \/ split /,''); if(t.includes(n) && n.length > len){ best = k; len = n.length; } }); return best; }
 function adLogSheet(uid, item, title, nm){
   const isPart = String(item).startsWith('part|'), plan0 = (AD.cache[uid] && AD.cache[uid].items || []).find(x => x.id === item) || AD.parts[uid+'|'+item] || {};
-  const lines = plan0.lines || [], sets = adPlan(lines), isLift = sets.length > 0, guess = adGuessLift(title);
-  const nSets = (() => { const J = lines.map(x => String(x).replace(/^[!*]\s*/, '')).join('\n'); const m = J.match(/(\d+)\s*sets?\s+of\s+a/i) || J.match(/^(\d+)\s*(?:sets?|rounds?)\b/im) || J.match(/^(\d+)\s*(?:sets?|rounds?)\s*(?:x|×|of)\b/im); return m ? Math.min(+m[1], 12) : 0; })(); /* Nov 23: "!3 Sets:" headers count too */
-  const isTime = /for time|time cap|cap \d/i.test(lines.join(' ')), FE = [['easy','Easy'],['solid','Solid'],['hard','Hard'],['allout','All-out']];
+  const lines = plan0.lines || [], sc = plan0.score || '', guess = adGuessLift(title);
+  /* Nov 29: decide like the app does: weight boxes per set, one box per round/set/interval/minute, or one score */
+  const cl = adClassify({ tag: title || '', lines, lift: plan0.lift }), ap = adPlan(lines);
+  const sets = cl.k === 'sets' ? cl.plan.map((x, i) => ({ reps: x.reps || (ap[i] && ap[i].reps) || 0, w: x.w || (ap[i] && ap[i].w) || 0 })) : (sc === 'load' ? [{ reps: 1, w: 0 }] : []), isLift = sets.length > 0;
+  const slot = !isLift && sc !== 'time' && cl.sl && !AD_NOBOX.test(title || '') ? cl.sl : null, nSets = slot ? Math.min(slot.n, 40) : 0, lab = slot ? slot.lab : 'Set';
+  const noScore = !isLift && !nSets && (isPart ? AD_NOSCORE.test(title || '') : (!sc || sc === 'none'));
+  const isTime = sc === 'time' || (!sc && !nSets && /for time|time cap|cap \d/i.test(lines.join(' '))), FE = noScore ? [['easy','Easy'],['good','Good'],['tight','Tight'],['pain','Pain']] : [['easy','Easy'],['solid','Solid'],['hard','Hard'],['allout','All-out']];
   const m = document.createElement('div'); m.className = 'modal'; let feel = '';
   const row = (i, r, w) => '<div class="al-row"><span class="sn">Set '+(i+1)+'</span><label>Weight (lb)<input type="number" inputmode="decimal" class="aw" placeholder="'+(w||'')+'"></label><label>Reps<input type="number" inputmode="numeric" class="ar" value="'+(r||'')+'"></label><button type="button" class="btn ghost sm ax" title="Remove set">×</button></div>';
   const liftOpts = '<option value="">Don\'t add to her numbers</option>'+Object.keys(ADL).map(k => '<option value="'+k+'"'+(k === guess ? ' selected' : '')+'>'+esc(ADL[k])+'</option>').join('')+'<option value="__new"'+(!guess ? ' selected' : '')+'>New lift: '+esc(title.replace(/\s*·.*$/, '').replace(/,? your version/i, ''))+'</option>';
   m.innerHTML = '<div class="box al" style="display:grid;gap:12px;max-width:480px;max-height:90vh;overflow:auto"><div><span class="label">'+(isLift ? 'Log sets for ' : 'Log result for ')+esc(nm||'athlete')+'</span><h2 style="margin:4px 0 0">'+esc(title)+'</h2></div>'+
     '<label>Date<input id="alD" type="date" value="'+esc(AD.date || today())+'"></label>'+
     (isLift ? '<label>Lift<select id="alL">'+liftOpts+'</select></label><label class="al-chk"><input type="checkbox" id="alBw"> Bodyweight (no weight added)</label><div id="alRows">'+sets.map((x, i) => row(i, x.reps, x.w)).join('')+'</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" type="button" id="alAdd">+ Add set</button><button class="btn ghost sm" type="button" id="alFill">Same weight all sets</button><button class="btn ghost sm" type="button" id="alPh">Use the card weights</button></div>'
-      : (nSets > 1 ? '<div id="alRows">'+Array.from({ length: nSets }, (_, i) => '<label>Set '+(i+1)+(isTime ? ' time (min:sec)' : ' score')+'<input class="as" '+(isTime ? 'placeholder="12:34"' : 'placeholder="reps, or a time / distance"')+'></label>').join('')+'</div><p class="muted" id="alTot" style="margin:0"></p>'
-        : (isTime ? '<label>Time (min:sec)<input id="alT" placeholder="12:34"></label><label class="al-chk"><input type="checkbox" id="alCap"> Hit the time cap</label><label id="alCapRF" hidden>Reps at the cap<input id="alCapR" type="number" inputmode="numeric"></label>' : '<label>Result<input id="alS" placeholder="e.g. 142 reps, done, or what she did"></label>')))+
+      : (nSets > 1 ? '<div id="alRows">'+Array.from({ length: nSets }, (_, i) => '<label>'+lab+' '+(i+1)+(isTime ? ' time (min:sec)' : '')+'<input class="as" '+(isTime ? 'placeholder="12:34"' : 'placeholder="'+(lab === 'Interval' ? 'time, distance or cals' : 'reps, cals or weight')+'"')+'></label>').join('')+'</div><p class="muted" id="alTot" style="margin:0"></p>'
+        : (isTime ? '<label>Time (min:sec)<input id="alT" placeholder="12:34"></label><label class="al-chk"><input type="checkbox" id="alCap"> Hit the time cap</label><label id="alCapRF" hidden>Reps at the cap<input id="alCapR" type="number" inputmode="numeric"></label>' : (noScore ? '<label>Result<input id="alS" value="Done" placeholder="Done, or what they did"></label>' : '<label>Result<input id="alS" placeholder="e.g. 142 reps, done, or what she did"></label>'))))+
     '<div><span class="label">How it felt</span><div class="al-feel">'+FE.map(([k, l]) => '<button type="button" data-fe="'+k+'" aria-pressed="false">'+l+'</button>').join('')+'</div></div>'+
     '<label>Notes (optional)<textarea id="alN" rows="2" placeholder="How it moved, what to work on next time"></textarea></label>'+
     '<label>Video link (optional)<input id="alV" type="url" placeholder="Paste the YouTube or Drive link of the set you filmed"></label>'+
@@ -475,14 +515,15 @@ function adLogSheet(uid, item, title, nm){
       if(lift) logs = rows.map((x, i) => Object.assign({ id: 'cl-'+item+'-'+now.toString(36)+'-'+i, lift, w: x.w, u: 'lb', reps: Math.min(50, x.reps), date, t: now + i, set: i+1, src: 'cl-'+item }, bw ? { bw: true } : {}, i === 0 ? { note: 'Entered by Coach Reef' } : {}));
     } else if(Q('#alTot')){
       const vals = QA('.as').map(x => x.value.trim()); if(!vals.some(Boolean)) return err('Enter at least one set.');
-      if(isTime){ const secs = vals.map(parseT); if(vals.some((v, i) => v && secs[i] == null)) return err('Times look like 12:34.'); rr.s = vals.map((v, i) => v ? 'Set '+(i+1)+' '+fmtT(secs[i]) : '').filter(Boolean).join(' · '); }
-      else if(vals.some(v => v && !/^\d+(\.\d+)?$/.test(v))) rr.s = vals.map((v, i) => v ? 'Set '+(i+1)+' '+v : '').filter(Boolean).join(' · ').slice(0, 300); /* Nov 23: interval times or distances */
+      rr.splits = vals;
+      if(isTime){ const secs = vals.map(parseT); if(vals.some((v, i) => v && secs[i] == null)) return err('Times look like 12:34.'); rr.s = vals.map((v, i) => v ? lab+' '+(i+1)+': '+fmtT(secs[i]) : '').filter(Boolean).join(' · '); }
+      else if(vals.some(v => v && !/^\d+(\.\d+)?$/.test(v))) rr.s = vals.map((v, i) => v ? lab+' '+(i+1)+': '+v : '').filter(Boolean).join(' · ').slice(0, 300); /* Nov 23: interval times or distances */
       else { const nums = vals.map(v => parseFloat(v) || 0), tot = nums.reduce((a, b) => a + b, 0); rr.n = tot; rr.per = nums; rr.s = tot+' total ('+nums.join(' / ')+')'; }
     } else if(Q('#alT')){
       if(Q('#alCap').checked){ const n = parseInt(Q('#alCapR').value, 10); if(!(n >= 0)) return err('Enter her reps at the cap.'); rr.capped = true; rr.n = n; rr.s = 'Capped · '+n+' reps'; }
       else { const sec = parseT(Q('#alT').value); if(sec == null) return err('Enter the time like 12:34.'); rr.sec = sec; rr.s = fmtT(sec); }
     } else { const S = Q('#alS').value.trim().slice(0, 80); rr.txt = S; rr.s = S || 'Done'; }
-    if(feel) rr.feel = (FE.find(x => x[0] === feel)||['',''])[1].toLowerCase(); if(N) rr.note = N;
+    if(feel) rr.feel = noScore ? feel : (FE.find(x => x[0] === feel)||['',''])[1].toLowerCase(); if(N) rr.note = N;
     const V = (Q('#alV').value || '').trim(); if(V){ if(!/^https:\/\/\S+$/i.test(V)) return err('That video link doesn\'t look right. Paste the full link that starts with https://'); rr.vid = V.slice(0, 300); } /* Nov 23: coach can attach the video he filmed */
     const body = { kind: 'indr', item, r: rr }; if(isPart) body.part = true; if(logs.length) body.logs = logs; if(move) body.move = move;
     const b = Q('#alSave'); b.disabled = true; b.textContent = 'Saving…';
