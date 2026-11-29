@@ -754,6 +754,7 @@ details.more{margin:14px 0}details.more summary{cursor:pointer;color:#FF5A64;fon
     <label class="field" id="irNumF"><span class="label">Total reps</span><input id="irNum" type="number" inputmode="decimal" min="0" step="any"></label>
     <div class="three" id="irLoadF"><label class="field"><span class="label" id="irLoadL">Weight (lb)</span><input id="irW" type="number" inputmode="decimal" min="1" step="any"></label><label class="field"><span class="label">Reps</span><select id="irReps"></select></label></div>
     <label class="field" id="irTxtF"><span class="label" id="irTxtL">Score</span><input id="irTxt" type="text" maxlength="80"></label>
+    <div id="irSlots" class="pwslots" hidden=""></div>
     <span class="label">How did it feel?</span><div class="feelrow" id="irFeel" role="group" aria-label="How did it feel"></div>
     <label class="field"><span class="label">Notes (optional)</span><textarea id="irNote" class="notein" maxlength="600" placeholder="What you changed, how it moved"></textarea></label>
     <label class="field"><span class="label">Video link for review (optional)</span><input id="irVid" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="300" placeholder="Paste your YouTube link"><small class="vidhint">Film it, post it to YouTube (unlisted is fine) and paste the link. Coach Reef reviews it.</small></label><details class="vidhow"><summary>How to film it</summary><ul><li>Camera at a 90 degree angle: straight out to your side, level with the bar.</li><li>Whole body and the bar in the frame the entire time, plates visible.</li><li>No fisheye or wide-angle lens. Hold the phone steady or prop it up.</li><li>Uncut: every rep, start to finish.</li><li>Workout videos: keep the clock in the shot the whole time.</li></ul></details>
@@ -4078,11 +4079,15 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     const P = IK.mine; if(P){ const x = P.items.find(i => i.id === id); if(x) return x; }
     return null;
   }
+  let irLab = '', irN = 0;
   function openIndLog(id){
     const it = findItem(id); if(!it) return; irFor = it; const r = (A.indr||{})[id] || {}; irFeel = r.feel || '';
     $('irWhat').textContent = (it.tag ? it.tag + ' · ' : '') + (it.title || 'Your workout');
     $('irTimeF').hidden = it.score !== 'time'; $('irTbF').hidden = it.score !== 'time'; $('irTimeL').textContent = it.score === 'time' ? 'Final time (min:sec)' : 'Time (min:sec)'; $('irTb').value = r.tb ? fmt(r.tb) : ''; $('irNumF').hidden = !(it.score === 'reps'); $('irLoadF').hidden = it.score !== 'load'; $('irTxtF').hidden = !(it.score === 'text' || it.score === 'none' || !it.score);
     $('irTxtL').textContent = it.score === 'none' || !it.score ? 'What you did (optional)' : 'Score';
+    { const sl = (it.score === 'time' || it.score === 'load') ? null : resSlots({ tag: it.title || it.tag || '', lines: it.lines || [] }); const box = $('irSlots'); irLab = sl ? sl.lab : ''; irN = sl ? Math.min(sl.n, 40) : 0;
+      box.innerHTML = irN ? Array.from({ length: irN }, (_, i) => '<label class="field"><span class="label">'+irLab+' '+(i+1)+'</span><input data-irslot="'+i+'" type="text" maxlength="40" placeholder="'+(irLab === 'Interval' ? 'Time, distance or cals' : 'Reps, cals or weight')+'"></label>').join('') : ''; box.hidden = !irN;
+      if(irN){ $('irTxtL').textContent = it.score === 'reps' ? 'Total reps' : 'Total (optional)'; const sp = r.splits || []; sp.forEach((v, i) => { const inp = box.querySelector('[data-irslot="'+i+'"]'); if(inp) inp.value = v || ''; }); } }
     $('irTime').value = r.sec ? fmt(r.sec) : ''; $('irNum').value = r.n != null ? r.n : ''; $('irW').value = r.w || ''; $('irReps').value = r.reps || defaultReps(it); $('irTxt').value = r.txt || ''; $('irNote').value = r.note || ''; $('irVid').value = r.vid || '';
     $('irLoadL').textContent = 'Weight ('+A.unit+')'; $('irErr').textContent = ''; paintIrFeel();
     $('irSheet').hidden = false;
@@ -4103,6 +4108,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
       else if(it.score === 'load'){ const w = parseFloat($('irW').value), reps = +$('irReps').value || 1; if(!(w > 0)){ $('irErr').textContent = 'Enter the weight.'; return; } r.w = w; r.reps = reps; r.s = fmtW(w)+' '+A.unit+' × '+reps; }
       else { const tx = $('irTxt').value.trim().slice(0,80); r.txt = tx; r.s = tx || 'Done'; }
       if(irFeel) r.feel = (FEELS.find(x => x[0] === irFeel)||['',''])[1].toLowerCase();
+      if(irN){ const spl = [...document.querySelectorAll('#irSlots [data-irslot]')].map(x => x.value.trim().slice(0,40)); if(spl.some(Boolean)){ r.splits = spl; const parts = spl.map((v, i) => v ? irLab+' '+(i+1)+': '+v : '').filter(Boolean).join(' · '); r.s = (r.s && r.s !== 'Done' ? r.s + ' · ' : '') + parts; } }
       const note = $('irNote').value.trim().slice(0,600); if(note) r.note = note;
       const ivid = cleanVid($('irVid').value); if(ivid === null){ $('irErr').textContent = 'That video link doesn\'t look right. Copy it from YouTube and paste it again.'; return; } if(ivid) r.vid = ivid;
       A.indr = A.indr || {}; A.indr[it.id] = r;
