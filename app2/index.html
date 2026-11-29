@@ -3994,9 +3994,10 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
   }
   function itemsFor(date, prog){
     const out = []; const P = payFor();
-    if(P) P.items.forEach(it => { if(it.date === date && (it.prog === prog || it.prog === 'own') && visible(it)) out.push(Object.assign({ _src: viewAs ? 'as' : 'mine' }, it)); });
-    if(IK.cb && (!viewAs)) IK.cb.items.forEach(it => { if(it.date === date && (it.prog === prog || it.prog === 'own')) out.push(Object.assign({ _src:'coach' }, it)); });
-    if(IK.pb && (!viewAs)) IK.pb.items.forEach(it => { if(it.date === date && (it.prog === prog || it.prog === 'own')) out.push(Object.assign({ _src:'prog' }, it)); });
+    const alt = { class:'rt', rt:'class' }[prog];
+    if(P) P.items.forEach(it => { if(it.date === date && (it.prog === prog || it.prog === alt || it.prog === 'own') && visible(it)) out.push(Object.assign({ _src: viewAs ? 'as' : 'mine' }, it)); });
+    if(IK.cb && (!viewAs)) IK.cb.items.forEach(it => { if(it.date === date && (it.prog === prog || it.prog === alt || it.prog === 'own')) out.push(Object.assign({ _src:'coach' }, it)); });
+    if(IK.pb && (!viewAs)) IK.pb.items.forEach(it => { if(it.date === date && (it.prog === prog || it.prog === alt || it.prog === 'own')) out.push(Object.assign({ _src:'prog' }, it)); });
     return out;
   }
   function swapsNow(){ const P = payFor(); return P ? P.swaps || [] : []; }
