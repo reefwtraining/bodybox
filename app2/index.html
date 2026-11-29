@@ -463,6 +463,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 .mytrain .mh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .mytrain .mh h2{font-family:var(--display);font-weight:900;font-size:34px;text-transform:uppercase;margin:0;line-height:1}
 .wkdays{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:10px}
+.chkbar{border-top:1px dashed var(--line);padding-top:8px;font-size:14px;color:var(--muted)}.chkbar .chkrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.chkbar .chip{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer}.chkbar .chip[aria-pressed="true"]{background:var(--red,#C8102E);border-color:var(--red,#C8102E);color:#fff}.chkbar .done{font-weight:700;color:var(--text,#F4F2EE)}
 .logbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:8px;font-size:14px;color:var(--muted)}
 .logbar b{color:var(--chalk);font-family:var(--mono)}
 .setrows{display:grid;gap:8px;margin:4px 0 10px}
@@ -2164,6 +2165,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     const b = e.target.closest && e.target.closest('[data-rest]'); if(b){ e.preventDefault(); restStart(+b.dataset.rest || 90); }
     const sp = e.target.closest && e.target.closest('[data-shareprs]'); if(sp && toastShare){ e.preventDefault(); shareCard(toastShare); }
     const il = e.target.closest && e.target.closest('[data-ilog]'); if(il){ e.preventDefault(); openIndLog(il.dataset.ilog); }
+    const ck = e.target.closest && e.target.closest('[data-chk]'); if(ck){ e.preventDefault(); chkTap(ck.dataset.chk); }
     const hb = e.target.closest && e.target.closest('[data-hub]'); if(hb && tab !== 'numbers'){ e.preventDefault(); coachAth = null; setTab('coach'); }
     const gi = e.target.closest && e.target.closest('[data-goinbox]'); if(gi){ e.preventDefault(); setTab('numbers'); }
   });
@@ -3465,7 +3467,8 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     return null;
   }
   function partLogBar(pt, entry, date){
-    if(!date || /warm|cool|mobil|stretch|recover/i.test(pt.tag || '')) return '';
+    if(!date || /warm/i.test(pt.tag || '')) return '';
+    if(/cool|mobil|stretch|recover|rest day/i.test(pt.tag || '')){ const src = partSrc(pt, date), rec = (A.personal||[]).filter(x => x && x.src === src).slice(-1)[0]; return chkBarHtml('p~'+encodeURIComponent(src)+'~'+date+'~'+encodeURIComponent(pt.tag || 'Mobility'), rec); }
     const pname = partName(pt), lk = (pt.lift && LIFTS[pt.lift]) ? pt.lift : liftByName(pname), hdr = String((pt.lines||[]).find(l => /^!/.test(String(l))) || ''), emomLift = /emom/i.test((pt.tag||'')+' '+hdr) && /jerk|clean|snatch|press|squat|deadlift|thruster/i.test((pt.tag||'')+' '+hdr), noWt = !emomLift && (/jump|bound|\bhops?\b|toss|throw|sprint|\brun|carry|medley|superset|tri-?set|core|accessory|lower leg|workout|wod|amrap|emom|for time|interval|aerobic|\bmin\b|threshold|engine|cardio|miles|team of|station|express|class timer|\d+ blocks|grit|midline|plyo|sculpt|burnout|finisher|ladder|activate|integration|holds|reset|cues|brick|\d+:\d\d/i.test(pt.tag || '') || /for time|amrap|emom|rounds? for|team of|max (rounds|reps)|\bmin\b|minutes?|\d+:\d\d/i.test(hdr));
     let plan = noWt ? [] : setPlan(pt.lines); if(!noWt && !plan.length) plan = setPlan([pt.tag || '']);
     if(lk || plan.length){
@@ -4015,6 +4018,34 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     if(viewAs || isCoachKey()) return 'Only ' + (who.join(', ') || 'this athlete');
     return ''; // Nov 25 (Reef): no extra badge for athletes; personal cards look like normal cards
   }
+  // Nov 29 (Reef): every card gets coached, even PT and mobility. No-score cards get Done + how it felt + a note, so we have info to progress it.
+  const CHKF = [['easy','Easy'],['good','Good'],['tight','Tight'],['pain','Pain']];
+  function chkBarHtml(key, rec, noteLab){
+    const done = !!rec, f = rec && rec.feel ? String(rec.feel).toLowerCase() : '';
+    return '<div class="chkbar"><div>'+(done ? '<span class="done">✓ Done</span>'+(rec.note ? ' · '+esc(String(rec.note).slice(0,80)) : '') : 'Did it? Tap Done, then tell us how it felt.')+'</div>'+
+      '<div class="chkrow"><button type="button" class="chip" data-chk="'+esc(key)+'|done" aria-pressed="'+done+'">✓ Done</button>'+CHKF.map(([k,l]) => '<button type="button" class="chip" data-chk="'+esc(key)+'|'+k+'" aria-pressed="'+(f===k)+'">'+l+'</button>').join('')+
+      '<button type="button" class="linkbtn" data-chk="'+esc(key)+'|note">'+(noteLab || (rec && rec.note ? 'Edit note' : 'Add a note'))+'</button></div></div>';
+  }
+  function chkTap(val){
+    const ix = val.lastIndexOf('|'), key = val.slice(0, ix), v = val.slice(ix + 1), lab = (CHKF.find(x => x[0] === v)||[])[0];
+    const hint = v === 'pain' ? 'Where does it hurt, how bad (0-10), and did it get worse during the work?' : 'What felt tight, what felt easy, anything that hurt (0-10)?';
+    if(key.startsWith('i|')){
+      const id = key.slice(2), it = findItem(id); if(!it) return;
+      if(v === 'note'){ openIndLog(id); $('irNote').placeholder = hint; return; }
+      A.indr = A.indr || {}; const r = A.indr[id] || { date: todayStr() <= it.date ? it.date : todayStr(), title: it.title || it.tag || 'Workout', s: 'Done' };
+      r.t = Date.now(); if(lab) r.feel = r.feel === lab ? '' : lab; if(!r.feel) delete r.feel; A.indr[id] = r; saveA(); render();
+      if(v === 'pain' || v === 'tight'){ openIndLog(id); $('irNote').placeholder = hint; }
+      return;
+    }
+    if(key.startsWith('p~')){
+      const [, s1, date, t1] = key.split('~'), src = decodeURIComponent(s1), title = decodeURIComponent(t1 || 'Mobility');
+      if(v === 'note'){ openPersonal({ title, date, src, what: '' }); $('pwNote').placeholder = hint; return; }
+      A.personal = A.personal || []; let rec = A.personal.filter(x => x && x.src === src).slice(-1)[0];
+      if(!rec){ rec = { id: uid(), kind: 'own', src, date, title, s: 'Done' }; A.personal.push(rec); }
+      rec.t = Date.now(); if(lab) rec.feel = rec.feel === lab ? '' : lab; if(!rec.feel) delete rec.feel; saveA(); render();
+      if(v === 'pain' || v === 'tight'){ openPersonal({ title, date, src, what: '' }); $('pwNote').placeholder = hint; }
+    }
+  }
   function itemCard(it, place){
     const r = (A.indr||{})[it.id];
     if(it._src === 'mine' && it.id && !viewAs && !isCoachKey()){ A.seen = A.seen || {}; if(!A.seen[it.id]){ A.seen[it.id] = Date.now(); setTimeout(saveA, 0); } } // Nov 16: coach can see when notes were opened
@@ -4032,7 +4063,8 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     if(sb.indexOf('data-psets') >= 0){
       h += sb + '<div class="row" style="justify-content:flex-end;margin-top:4px"><button class="linkbtn" type="button" data-ilog="'+esc(it.id)+'">'+(r ? 'Result: '+esc(r.s||'Done')+' · edit' : 'Or log a result / note')+'</button></div>';
     } else if(it._src === 'mine' || (!it._src)){
-      if(r) h += '<div class="logbar"><span>Logged: <b>'+esc(r.s||'Done')+'</b>'+(r.feel?' · felt '+esc(r.feel):'')+'</span><button class="linkbtn" type="button" data-ilog="'+esc(it.id)+'">Edit score</button></div>';
+      if(!it.score || it.score === 'none'){ const sl = /mobility|stretch|knee pt|rebuild|band work|at home/i.test(it.title || '') ? null : resSlots({ tag: it.title || it.tag || '', lines: it.lines || [] }); h += chkBarHtml('i|'+it.id, r, sl ? 'Log each '+sl.lab.toLowerCase()+' + note' : ''); }
+      else if(r) h += '<div class="logbar"><span>Logged: <b>'+esc(r.s||'Done')+'</b>'+(r.feel?' · felt '+esc(r.feel):'')+'</span><button class="linkbtn" type="button" data-ilog="'+esc(it.id)+'">Edit score</button></div>';
       else h += '<div class="logbar"><span>'+(it.board?'Counts on the board':'Counts toward your own progress')+'</span><button class="btn solid" type="button" data-ilog="'+esc(it.id)+'" style="padding:7px 12px">Log my result</button></div>';
     }
     return h + '</section>';
@@ -4107,7 +4139,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
       else if(it.score === 'reps'){ const n = parseFloat($('irNum').value); if(!(n >= 0)){ $('irErr').textContent = 'Enter your reps.'; return; } r.n = n; r.s = fmtW(n)+' reps'; }
       else if(it.score === 'load'){ const w = parseFloat($('irW').value), reps = +$('irReps').value || 1; if(!(w > 0)){ $('irErr').textContent = 'Enter the weight.'; return; } r.w = w; r.reps = reps; r.s = fmtW(w)+' '+A.unit+' × '+reps; }
       else { const tx = $('irTxt').value.trim().slice(0,80); r.txt = tx; r.s = tx || 'Done'; }
-      if(irFeel) r.feel = (FEELS.find(x => x[0] === irFeel)||['',''])[1].toLowerCase();
+      { const pf = ((A.indr||{})[it.id]||{}).feel; if(irFeel) r.feel = ((FEELS.find(x => x[0] === irFeel)||[])[1] || irFeel).toLowerCase(); else if(pf) r.feel = pf; }
       if(irN){ const spl = [...document.querySelectorAll('#irSlots [data-irslot]')].map(x => x.value.trim().slice(0,40)); if(spl.some(Boolean)){ r.splits = spl; const parts = spl.map((v, i) => v ? irLab+' '+(i+1)+': '+v : '').filter(Boolean).join(' · '); r.s = (r.s && r.s !== 'Done' ? r.s + ' · ' : '') + parts; } }
       const note = $('irNote').value.trim().slice(0,600); if(note) r.note = note;
       const ivid = cleanVid($('irVid').value); if(ivid === null){ $('irErr').textContent = 'That video link doesn\'t look right. Copy it from YouTube and paste it again.'; return; } if(ivid) r.vid = ivid;
@@ -4161,7 +4193,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
       const rec = { id: uid(), kind:'own', date, t: Date.now(), title, what: $('pwWhat').value.trim().slice(0,1200), s: $('pwScore').value.trim().slice(0,60) };
       const spl = [...document.querySelectorAll('#pwSlots [data-pwslot]')].map(i => i.value.trim().slice(0,40));
       if(spl.some(Boolean)){ rec.splits = spl; rec.s = ((rec.s ? rec.s+' · ' : '') + spl.map((v,i) => v ? pwLab+' '+(i+1)+': '+v : '').filter(Boolean).join(' · ')).slice(0,300); }
-      if(pwFeel) rec.feel = (FEELS.find(x => x[0] === pwFeel)||['',''])[1].toLowerCase();
+      if(pwFeel) rec.feel = (FEELS.find(x => x[0] === pwFeel)||['',''])[1].toLowerCase(); else if(pwEdit && pwEdit.feel) rec.feel = pwEdit.feel;
       const note = $('pwNote').value.trim().slice(0,600); if(note) rec.note = note;
       const pv = cleanVid($('pwVid').value); if(pv === null){ $('pwErr').textContent = 'That video link doesn\'t look right. Copy it from YouTube and paste it again.'; return; } if(pv) rec.vid = pv;
       if(pwSrc){ rec.src = pwSrc; pwSrc = ''; }
