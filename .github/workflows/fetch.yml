@@ -8,7 +8,7 @@ jobs:
       - run: |
           git clone --depth 1 -b media-queue https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} mq
           cd mq && mkdir -p music
-          ID=d03fc59c-6095-4741-b67b-741d77306a61
+          ID=d418e448-05a2-4d1f-a500-92807fdd8736
           curl -sL -A "Mozilla/5.0" -e https://suno.com/ -o music/nd.mp4 -w "%{http_code} %{size_download}\n" https://cdn1.suno.ai/$ID.mp4
           ls -la music
           git config user.name bot && git config user.email bot@users.noreply.github.com
