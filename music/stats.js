@@ -56,20 +56,25 @@ export async function renderStats(fs, el, songs){
   draw();
 }
 
-// Team top lists for the music Home page: most played and most liked (coach writes content/musicTop).
+// Team charts for the music app (coach's open writes content/musicTop at most every 10 minutes).
+// played = most plays, liked = net likes, finish = played all the way (3+ plays), trending = most listeners in the last 7 days.
 export async function computeTop(fs){
   const mem = await getDocs(collection(fs,'members'));
   const docs = await Promise.all(mem.docs.map(d => getDoc(doc(fs,'data','users',d.id,'music')).then(x => x.exists() ? x.data() : null).catch(() => null)));
-  const c = {};
+  const c = {}, R = k => c[k] || (c[k] = { p:0, f:0, l:0, d:0, w:0, wp:0 });
+  const weekAgo = Date.now() - 7*24*3600*1000;
   docs.filter(Boolean).forEach(m => {
-    Object.entries(m.plays||{}).forEach(([k,v]) => { const r = c[k] || (c[k] = { p:0, f:0, l:0, d:0 }); r.p += v.starts||0; r.f += v.completes||0; });
-    Object.entries(m.likes||{}).forEach(([k,v]) => { const r = c[k] || (c[k] = { p:0, f:0, l:0, d:0 }); if(v===1) r.l++; else if(v===-1) r.d++; });
+    Object.entries(m.plays||{}).forEach(([k,v]) => { const r = R(k); r.p += v.starts||0; r.f += v.completes||0;
+      const t = v.last && v.last.toMillis ? v.last.toMillis() : 0; if(t >= weekAgo){ r.w++; r.wp += v.starts||0; } });
+    Object.entries(m.likes||{}).forEach(([k,v]) => { const r = R(k); if(v===1) r.l++; else if(v===-1) r.d++; });
   });
-  const E = Object.entries(c);
-  const played = E.filter(([,r]) => r.p > 0).sort((a,b) => (b[1].p - a[1].p) || (b[1].f - a[1].f)).slice(0,12).map(x => x[0]);
-  const liked = E.filter(([,r]) => r.l > 0).sort((a,b) => (b[1].l - b[1].d) - (a[1].l - a[1].d) || (b[1].l - a[1].l)).slice(0,12).map(x => x[0]);
-  const counts = {}; [...new Set([...played, ...liked])].forEach(k => counts[k] = { p: c[k].p, l: c[k].l });
-  return { played, liked, counts };
+  const E = Object.entries(c), N = 25;
+  const played = E.filter(([,r]) => r.p > 0).sort((a,b) => (b[1].p - a[1].p) || (b[1].f - a[1].f)).slice(0,N).map(x => x[0]);
+  const liked = E.filter(([,r]) => r.l > 0).sort((a,b) => (b[1].l - b[1].d) - (a[1].l - a[1].d) || (b[1].l - a[1].l)).slice(0,N).map(x => x[0]);
+  const finish = E.filter(([,r]) => r.p >= 3 && r.f > 0).sort((a,b) => (b[1].f/b[1].p - a[1].f/a[1].p) || (b[1].p - a[1].p)).slice(0,N).map(x => x[0]);
+  const trending = E.filter(([,r]) => r.w > 0).sort((a,b) => (b[1].w - a[1].w) || (b[1].wp - a[1].wp)).slice(0,N).map(x => x[0]);
+  const counts = {}; [...new Set([...played, ...liked, ...finish, ...trending])].forEach(k => { const r = c[k]; counts[k] = { p: r.p, l: r.l, f: r.f, w: r.w }; });
+  return { played, liked, finish, trending, counts };
 }
 
 // Who can listen: the music switch lives on billing/{uid}.music so both the coach and the admin can flip it
