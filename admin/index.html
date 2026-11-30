@@ -174,6 +174,69 @@ h3{font:700 13px var(--cond);letter-spacing:.12em;text-transform:uppercase;color
 .nbox.co h4{color:var(--gold)}
 .tmr{font-size:13px;color:var(--muted)}
 .flyers{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:10px}
+
+/* ===== Nov 30 restyle: cleaner, more contrast, same layout ===== */
+html,body{background:#0E0E0F radial-gradient(1200px 500px at 50% -220px,rgba(200,16,46,.16),transparent 70%) no-repeat}
+header.top{background:rgba(14,14,15,.92);border-bottom:1px solid #242424;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+header.top .wrap{padding-block:14px}
+.brand{font-size:28px;padding-right:14px;border-right:1px solid #2a2a2a}
+.tabs{gap:2px;background:#151516;border:1px solid #262626;border-radius:999px;padding:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{padding:8px 15px;font:700 13px var(--cond);letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;transition:background .15s,color .15s}
+.tabs button:hover{color:var(--chalk);background:#1f1f20}
+.tabs button[aria-selected="true"]{background:var(--red);color:#fff;box-shadow:0 4px 14px rgba(200,16,46,.35)}
+.who .btn{border-radius:10px}
+main{padding:26px 0 70px}
+h2{font-size:34px;display:flex;align-items:center;gap:12px}
+h2::before{content:"";width:6px;height:26px;border-radius:3px;background:var(--red);flex:none}
+.modal h2::before,#adSide h2::before{display:none}
+h3{color:#B9B4AC;letter-spacing:.14em;margin:18px 0 8px}
+.note,.muted{color:#9C978F}
+.panel{background:linear-gradient(180deg,#1C1C1D,#171718);border:1px solid #272727;border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.item{background:#141415;border:1px solid #262626;border-radius:14px;padding:14px 16px;transition:border-color .15s,transform .15s}
+.item:hover{border-color:#3a3a3a}
+.btn{background:linear-gradient(180deg,#D7193A,#B50F29);box-shadow:0 4px 14px rgba(200,16,46,.25);transition:filter .15s,transform .1s}
+.btn:hover{filter:brightness(1.1)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:#161617;box-shadow:none;border-color:#2e2e2e}
+.btn.ghost:hover{border-color:#4a4a4a;background:#1d1d1e;filter:none}
+input,select,textarea{background:#121213;border-color:#2c2c2c;border-radius:10px;padding:9px 11px;transition:border-color .15s}
+input:hover,select:hover,textarea:hover{border-color:#3d3d3d}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red2);box-shadow:0 0 0 3px rgba(255,90,100,.18)}
+.stats{gap:12px;margin:18px 0 20px}
+.stat{position:relative;overflow:hidden;background:linear-gradient(180deg,#1D1D1E,#161617);border:1px solid #282828;border-radius:16px;padding:16px 18px 14px;gap:4px}
+.stat::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--red);opacity:.85}
+.stat:nth-child(2)::before{background:var(--green)}.stat:nth-child(3)::before{background:var(--gold)}.stat:nth-child(4)::before{background:#7A7A7A}
+.stat b{font:400 34px/1 var(--display);letter-spacing:.02em}
+.stat span{font:700 12px var(--cond);letter-spacing:.1em;text-transform:uppercase}
+button.stat{transition:border-color .15s,transform .15s}button.stat:hover{border-color:#444;transform:translateY(-1px)}
+.chips button,.tracks button,.seg button,.ad-bar .chips button{transition:border-color .15s,background .15s,color .15s;padding:7px 14px}
+.chips button:hover,.tracks button:hover,.seg button:hover,.ad-bar .chips button:hover{border-color:#4a4a4a;color:var(--chalk)}
+.tbl-wrap{border:1px solid #272727;border-radius:16px;background:#141415;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+th{background:#1A1A1B;padding:12px 12px;border-bottom:1px solid #2c2c2c}
+td{padding:12px;border-bottom:1px solid #212121}
+tbody tr:nth-child(even) td{background:rgba(255,255,255,.015)}
+tr:hover td{background:#1b1b1c}
+td.nm b{font-size:16px}
+.tag{background:rgba(232,180,76,.12);border:1px solid rgba(232,180,76,.35)}
+.progs button{padding:4px 10px;transition:background .15s,border-color .15s}
+.progs button:hover{border-color:#4a4a4a}
+.bulk{border-radius:14px;box-shadow:0 0 0 3px rgba(200,16,46,.12)}
+.cal-wrap{border:1px solid #272727;border-radius:16px;background:#131314;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.cday{border-right:1px solid #222}
+.cday .dh{background:#19191A;padding:10px 12px}
+.cday.today .dh{background:linear-gradient(180deg,#3a0f18,#22090e)}
+.wcard{background:#19191A;border-color:#272727;border-radius:12px;transition:border-color .15s,transform .15s}
+.wcard:hover{border-color:#4a4a4a;transform:translateY(-1px)}
+.modal{background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
+.modal .box{border-radius:20px;border-color:#2d2d2d;box-shadow:0 30px 80px rgba(0,0,0,.6);background:linear-gradient(180deg,#1E1E1F,#171718)}
+.ad-ath{background:linear-gradient(180deg,#1C1C1D,#171718);border-color:#272727;border-radius:18px}
+.ad-part{background:#141415;border-color:#262626}
+#adSide{background:linear-gradient(180deg,#1C1C1D,#161617);border-color:#272727;border-radius:18px}
+.toast{border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.ac-card{background:linear-gradient(180deg,#1D1D1E,#161617);border-color:#282828;border-radius:16px;transition:transform .15s,border-color .15s}
+.ac-card:hover{transform:translateY(-2px);border-color:#3a3a3a}
+.ac-head h2{font-size:34px}
+@media (max-width:700px){.brand{border-right:0}.tabs{width:100%}h2{font-size:28px}}
 </style>
 </head>
 <body>
