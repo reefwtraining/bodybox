@@ -237,6 +237,39 @@ td.nm b{font-size:16px}
 .ac-card:hover{transform:translateY(-2px);border-color:#3a3a3a}
 .ac-head h2{font-size:34px}
 @media (max-width:700px){.brand{border-right:0}.tabs{width:100%}h2{font-size:28px}}
+
+/* ===== Nov 30 pass 2: easier to read on every page ===== */
+html,body{font-size:16px;line-height:1.5}
+h2 + .note,h2 + p.note,.ac-head p{font-size:15px;max-width:920px;margin:2px 0 14px;color:#A9A49C;line-height:1.5}
+.note{font-size:14px}
+.form label,.al label{font:700 12px var(--cond);letter-spacing:.09em;text-transform:uppercase;color:#A9A49C;gap:6px}
+.form b,.panel>b{font:400 20px var(--display);letter-spacing:.02em}
+.grid2{gap:20px}
+
+.form label:has(input[type=checkbox]),.form label:has(input[type=radio]){font:500 14px var(--body);letter-spacing:0;text-transform:none;color:var(--chalk)}
+/* events / invites list items: clean cards, long text folds */
+.item{gap:6px;padding:16px 18px}
+.item>b{font-size:17px;line-height:1.3}
+.item>small{font-size:13px;color:#A9A49C}
+.item>div[style*="pre-wrap"]{color:#D9D5CD;line-height:1.55;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;position:relative}
+.item.open>div[style*="pre-wrap"]{display:block;-webkit-line-clamp:unset}
+.item .more-hint{font:700 11px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--red2);cursor:pointer}
+.item .acts .btn,.item>div:last-child .btn{min-width:72px}
+/* athlete days: big athlete names, clearer parts */
+.ad-ath>h3{font:400 28px/1.1 var(--display);letter-spacing:.02em;color:var(--chalk);text-transform:none;margin:0 0 4px}
+.ad-ath>.sub{font-size:14px}
+.ad-prog>.pl{font:700 12px var(--cond);letter-spacing:.14em;color:var(--gold);padding:6px 12px;background:rgba(232,180,76,.08);border:1px solid rgba(232,180,76,.25);border-radius:999px;display:inline-block}
+.ad-part .tg{font-size:12px}
+.ad-part .ti{font-size:20px}
+.ad-bar .chips button,.chips button{font-size:14px}
+/* calendar cards a touch bigger */
+.wcard{font-size:14px}.wcard .wt{font-size:15px}.wcard .tg{font-size:11px}
+.calbar .wk{font:400 22px var(--display);letter-spacing:.02em}
+/* tables */
+td{font-size:15px}
+.acc,.pst{font-size:14px}
+/* empty states */
+.empty,.cempty,td[colspan]{color:#A9A49C;font-size:15px}
 </style>
 </head>
 <body>
@@ -1049,6 +1082,11 @@ function renderPrices(){
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if(ios) setTimeout(() => { txt.innerHTML = 'Make this an app: tap <b>Share</b>, then <b>Add to Home Screen</b>.'; bar.hidden = false; }, 1500);
 })();
+</script>
+
+<script>
+// Nov 30: long post text folds to 4 lines; tap to open/close
+document.addEventListener('click', e => { const d = e.target.closest('.item>div[style*="pre-wrap"]'); if(!d) return; d.parentElement.classList.toggle('open'); });
 </script>
 </body>
 </html>
