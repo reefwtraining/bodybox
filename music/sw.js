@@ -1,5 +1,5 @@
 /* BODYBOX Music: keeps the page and the (locked) song files on the phone after the first play. */
-const SHELL='bbm-shell-v23', SONGS='bbm-songs-v1';
+const SHELL='bbm-shell-v24', SONGS='bbm-songs-v1';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
@@ -7,6 +7,10 @@ self.addEventListener('fetch', e => {
   if(e.request.method !== 'GET') return;
   if(u.hostname === 'raw.githubusercontent.com' && u.pathname.includes('/music-files/')){
     e.respondWith(caches.open(SONGS).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => { if(r.ok) c.put(e.request, r.clone()); return r; }))));
+    return;
+  }
+  if(u.hostname === 'www.gstatic.com' && u.pathname.startsWith('/firebasejs/')){
+    e.respondWith(caches.open(SHELL).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => { if(r.ok) c.put(e.request, r.clone()); return r; }))));
     return;
   }
   if(u.origin === location.origin && u.pathname.startsWith(new URL('./', self.registration.scope).pathname)){
