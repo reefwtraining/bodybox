@@ -347,8 +347,8 @@ async function loadAct(){
   const mem = D.members.filter(r => r.approved && r.name);
   ACT.rows = await Promise.all(mem.map(async r => {
     const o = { id: r.id, name: r.name, opened: null, t: 0, y: 0, last: '', prs: [], feel: [] };
-    try{ const s = await getDoc(doc(fs, 'data', 'users', r.id, 'bodybox')); if(!s.exists()) return o;
-      const j = JSON.parse(s.data().json || '{}'), A = j.A || {}; o.opened = j.saved || null;
+    try{ const s = await getDoc(doc(fs, 'data', 'users', r.id, 'bodybox')); if(!s.exists()){ o.skip = true; return o; }
+      const sd = s.data(), j = JSON.parse(sd.json || '{}'), A = j.A || {}; const at = sd.at; o.opened = at && at.toDate ? at.toDate().toISOString() : (typeof at === 'number' ? new Date(at).toISOString() : (typeof at === 'string' ? at : j.saved || null));
       const all = [].concat(A.log || [], A.personal || [], A.scores || [], Object.values(A.indr || {}));
       const dt = x => x.date || dayOfT(x.t);
       all.forEach(x => { const d = dt(x); if(!d) return; if(d === td) o.t++; if(d === yd) o.y++; if(d > o.last) o.last = d; });
@@ -358,7 +358,7 @@ async function loadAct(){
       all.forEach(x => { if(/tight|pain/.test(x.feel || '') && dt(x) >= wd) o.feel.push({ f: x.feel, n: x.note || '', d: dt(x), w: x.title || x.src || '' }); });
     }catch(e){}
     return o; }));
-  ACT.rows.sort((a, b) => String(b.opened || '').localeCompare(String(a.opened || '')));
+  ACT.rows = ACT.rows.filter(r => !r.skip); ACT.rows.sort((a, b) => String(b.opened || '').localeCompare(String(a.opened || '')));
   ACT.busy = false; ACT.at = Date.now(); if(TAB === 'activity') renderAct();
 }
 function renderAct(){
