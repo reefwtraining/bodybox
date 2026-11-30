@@ -557,13 +557,14 @@ function adDayHtml(r, plan, ds){
     mine.filter(it => it.pos && it.pos.t === 'after' && it.pos.i < 0).forEach(it => { out += adPart(it.tag, it.title, it.lines, it.note, true, it.lift, it.id, it.plan); }); /* Nov 29: 'after -1' = top of the tab */
     if(!e) mine.filter(it => it.pos && it.pos.t === 'replace' && !it.skip).forEach(it => { out += adPart(it.tag, it.title, it.lines, it.note, true, it.lift, it.id, it.plan); });
     parts.forEach((pt, i) => {
-      const rep = mine.find(it => it.pos && it.pos.t === 'replace' && it.pos.i === i);
+      const ver = mine.find(it => it.pos && it.pos.t === 'after' && it.pos.i === i && (/^your numbers$/i.test(it.tag||'') || /:\s*your weights$/i.test(it.title||''))); /* Nov 30: 'your weights' takes the team card's place, like the app */
+      const rep = mine.find(it => it.pos && it.pos.t === 'replace' && it.pos.i === i) || (ver ? Object.assign({}, ver, { tag: pt.tag, title: pt.tag || ver.title, note: [ver.note, pt.note].filter(Boolean).join('\n\n') }) : null);
       const planIt = mine.find(it => it.pos && it.pos.t === 'plan' && it.pos.i === i);
       if(rep){ if(!rep.skip) out += adPart(rep.tag || pt.tag, rep.title, rep.lines, rep.note, true, rep.lift || pt.lift, rep.id, rep.plan || (planIt && planIt.plan)); }
       else { const pk2 = /warm/i.test(pt.tag||'') || mine.some(it => it.tag === 'Your numbers' && it.pos && it.pos.t === 'after' && it.pos.i === i) ? null : 'part|'+ds+'|'+String(pt.tag||'')+'|'+String((pt.lines||[])[0]||'').slice(0,40);
         if(pk2) AD.parts[AD.uid+'|'+pk2] = { lines: pt.lines || [], title: pt.tag || '' };
         out += adPart(pt.tag, '', pt.lines, '', false, pt.lift, pk2, planIt && planIt.plan); }
-      mine.filter(it => it.pos && it.pos.t === 'after' && it.pos.i === i).forEach(it => { out += adPart(it.tag, it.title, it.lines, it.note, true, it.lift, it.id, it.plan); });
+      mine.filter(it => it.pos && it.pos.t === 'after' && it.pos.i === i && it !== ver).forEach(it => { out += adPart(it.tag, it.title, it.lines, it.note, true, it.lift, it.id, it.plan); });
     });
     mine.filter(it => !it.pos || it.pos.t === 'end' || (it.pos.t === 'after' && it.pos.i >= parts.length)).forEach(it => { out += adPart(it.tag, it.title, it.lines, it.note, true, it.lift, it.id, it.plan); });
     const allMine = e && parts.every((pt, i) => mine.some(it => it.pos && it.pos.t === 'replace' && it.pos.i === i));

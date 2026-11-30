@@ -4159,13 +4159,13 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     let h = '';
     (after[-1]||[]).forEach(it => { h += itemCard(it, 'after'); });
     if(entry) entry.parts.forEach((pt, i) => {
-      const nums = (after[i]||[]).filter(it => /^your numbers$/i.test(it.tag||''));
+      const nums = (after[i]||[]).filter(it => /^your numbers$/i.test(it.tag||'') || /:\s*your weights$/i.test(it.title||'')); // Nov 30: 'your weights' cards take the team card's place (one card, not two)
       if(nums.length && !rep[i]){
         after[i] = after[i].filter(it => !nums.includes(it));
         const n0 = nums[0], hdr = (pt.lines||[]).filter(l => /^!/.test(l)).slice(0,1);
-        pt = Object.assign({}, pt, { lines: hdr.concat(n0.lines||[]), note: [n0.note, pt.note].filter(Boolean).join(' '), mine: true });
+        pt = Object.assign({}, pt, { lines: hdr.concat(n0.lines||[]), note: [n0.note, pt.note].filter(Boolean).join(' '), mine: true }); if(n0.plan) pt.plan = n0.plan;
       }
-      if(plans[i]){ const pl = plans[i].plan || (plans[i].lines||[]).join('\n'); if(rep[i] && !rep[i].skip){ if(!rep[i].plan) rep[i] = Object.assign({}, rep[i], { plan: pl }); } else pt = Object.assign({}, pt, { plan: pl }); }
+      if(plans[i]){ const pl = plans[i].plan || (plans[i].lines||[]).join('\n'); if(rep[i] && !rep[i].skip){ if(!rep[i].plan) rep[i] = Object.assign({}, rep[i], { plan: pl }); } else pt = Object.assign({}, pt, { plan: pt.plan && pt.plan !== pl ? pt.plan + '\n\n' + pl : pl }); }
       if(rep[i] && rep[i].skip) h += (!isCoachKey() ? '' : '<details class="grpv"><summary>Removed for this athlete</summary>' + partHtml(pt) + '</details>');
       else if(rep[i]) h += itemCard(rep[i], 'replace') + (!isCoachKey() ? '' : '<details class="grpv"><summary>Group version</summary>' + partHtml(pt) + '</details>');
       else h += partHtml(pt);
