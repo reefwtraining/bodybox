@@ -174,6 +174,7 @@ h3{font:700 13px var(--cond);letter-spacing:.12em;text-transform:uppercase;color
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="calendar" aria-selected="false">Calendar</button>
       <button role="tab" data-tab="days" aria-selected="false" id="tabDays" hidden>Athlete days</button>
+      <button role="tab" data-tab="activity" aria-selected="false" id="tabAct" hidden>Activity</button>
       <button role="tab" data-tab="members" aria-selected="true">Athletes &amp; payments</button>
       <button role="tab" data-tab="invite" aria-selected="false">New athlete</button>
       <button role="tab" data-tab="events" aria-selected="false">Events &amp; news</button>
@@ -247,7 +248,7 @@ onAuthStateChanged(auth, async u => {
   $('#whoName').textContent = ME.name + (IS_COACH ? ' · Head Coach' : ' · Admin');
   $('#gate').hidden = true; $('#appRoot').hidden = false;
   $('#outBtn').onclick = () => signOut(auth);
-  if(DAYS_OK) $('#tabDays').hidden = false;
+  if(DAYS_OK){ $('#tabDays').hidden = false; $('#tabAct').hidden = false; }
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => go(b.dataset.tab));
   live(); go(IS_COACH || DAYS_OK ? 'calendar' : 'members');
 });
@@ -266,7 +267,7 @@ function live(){
   onSnapshot(collection(fs, 'challenges'), s => { D.ch = s.docs.map(d => Object.assign({ id: d.id }, d.data())); if(TAB === 'challenges') redraw(); }, () => {});
 }
 function go(t){ TAB = t; document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t))); render(); }
-function render(){ if(TAB === 'days' && !DAYS_OK) TAB = 'members'; ({ days: renderDays, invite: renderInvite, calendar: renderCal, members: renderMembers, events: renderEvents, challenges: renderCh, prices: renderPrices, music: renderMusic })[TAB](); }
+function render(){ if((TAB === 'days' || TAB === 'activity') && !DAYS_OK) TAB = 'members'; ({ activity: renderAct, days: renderDays, invite: renderInvite, calendar: renderCal, members: renderMembers, events: renderEvents, challenges: renderCh, prices: renderPrices, music: renderMusic })[TAB](); }
 
 /* ---------- calendar: the week's programming per track, like SugarWOD ---------- */
 const TRACKS = [['class','RT Movement','VXW86K','rt'],['comp','Athlete Comp','WGC534','comp'],['build','Building','RMXGZJ','build'],['cardio','Cardio','WQH7V7','cardio'],['garage','Garage Box','ZUBVXM','garage'],['shiit','S.H.I.I.T','56EG63','shiit'],['yoga','Yoga & Toning','GN83T7','yoga']];
@@ -333,6 +334,48 @@ async function openDay(ds){
   m.querySelector('#mClose').onclick = () => m.remove();
 }
 
+
+
+/* ---------- activity (Coach Reef only): who opened the app, who logged, PRs, Tight/Pain ---------- */
+const ACT = { rows: null, busy: false, at: 0 };
+const dayOfT = t => t ? ymd(new Date(t)) : '';
+const ago = ds => { if(!ds) return 'never'; const [y,m,d] = ds.split('-').map(Number); const n = Math.round((new Date(today()+'T12:00') - new Date(y, m-1, d, 12)) / 864e5); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago'; };
+const nice = t => { if(!t) return '—'; const d = new Date(t); if(isNaN(d)) return '—'; const ds = ymd(d); return (ds === today() ? 'Today' : ago(ds) === 'yesterday' ? 'Yesterday' : d.toLocaleDateString([], { weekday:'short', month:'short', day:'numeric' })) + ' ' + d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); };
+async function loadAct(){
+  ACT.busy = true; if(TAB === 'activity') renderAct();
+  const td = today(), y = new Date(); y.setDate(y.getDate()-1); const yd = ymd(y), wk = new Date(); wk.setDate(wk.getDate()-7); const wd = ymd(wk);
+  const mem = D.members.filter(r => r.approved && r.name);
+  ACT.rows = await Promise.all(mem.map(async r => {
+    const o = { id: r.id, name: r.name, opened: null, t: 0, y: 0, last: '', prs: [], feel: [] };
+    try{ const s = await getDoc(doc(fs, 'data', 'users', r.id, 'bodybox')); if(!s.exists()) return o;
+      const j = JSON.parse(s.data().json || '{}'), A = j.A || {}; o.opened = j.saved || null;
+      const all = [].concat(A.log || [], A.personal || [], A.scores || [], Object.values(A.indr || {}));
+      const dt = x => x.date || dayOfT(x.t);
+      all.forEach(x => { const d = dt(x); if(!d) return; if(d === td) o.t++; if(d === yd) o.y++; if(d > o.last) o.last = d; });
+      const best = {}; (A.log || []).forEach(x => { if(!x.lift || !x.w || /^m_/.test(x.lift)) return; (best[x.lift] = best[x.lift] || []).push(x); });
+      for(const k in best){ const nw = best[k].filter(x => x.date >= wd), old = best[k].filter(x => x.date < wd); if(!nw.length || !old.length) continue;
+        const a = Math.max(...nw.map(x => +x.w)), b = Math.max(...old.map(x => +x.w)); if(a > b) o.prs.push(k.replace(/_/g,' ') + ' ' + a + ' (was ' + b + ')'); }
+      all.forEach(x => { if(/tight|pain/.test(x.feel || '') && dt(x) >= wd) o.feel.push({ f: x.feel, n: x.note || '', d: dt(x), w: x.title || x.src || '' }); });
+    }catch(e){}
+    return o; }));
+  ACT.rows.sort((a, b) => String(b.opened || '').localeCompare(String(a.opened || '')));
+  ACT.busy = false; ACT.at = Date.now(); if(TAB === 'activity') renderAct();
+}
+function renderAct(){
+  if(!ACT.rows && !ACT.busy){ loadAct(); }
+  const R = ACT.rows || [];
+  const late = R.filter(r => !r.last || ago(r.last).match(/\d+ days/) && parseInt(ago(r.last)) >= 4);
+  const prs = R.filter(r => r.prs.length), fl = R.filter(r => r.feel.length);
+  $('#view').innerHTML = '<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Activity</h2><button class="btn ghost sm" id="actRe" type="button">'+(ACT.busy ? 'Loading…' : 'Refresh')+'</button></div>'+
+    '<p class="muted">Opened = the last time their app saved. Logs = lifts, scores and results with that date.'+(ACT.at ? ' Updated '+new Date(ACT.at).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' })+'.' : '')+'</p>'+
+    (fl.length ? '<h3>Tight / Pain this week</h3>'+fl.map(r => r.feel.map(x => '<p><b>'+esc(r.name)+'</b> · <span class="tag">'+esc(x.f)+'</span> '+esc(x.d)+(x.w ? ' · '+esc(x.w) : '')+(x.n ? '<br><span class="muted">'+esc(x.n)+'</span>' : '')+'</p>').join('')).join('') : '')+
+    (prs.length ? '<h3>New PRs this week</h3>'+prs.map(r => '<p><b>'+esc(r.name)+'</b>: '+esc(r.prs.join(', '))+'</p>').join('') : '')+
+    (late.length ? '<h3>No logs in 4+ days</h3><p>'+late.map(r => esc(r.name)+' <span class="muted">('+(r.last ? 'last '+esc(r.last) : 'never')+')</span>').join(' · ')+'</p>' : '')+
+    '<div class="tbl-wrap"><table style="min-width:640px"><thead><tr><th>Athlete</th><th>Opened the app</th><th>Logs today</th><th>Logs yesterday</th><th>Last log</th></tr></thead><tbody>'+
+    R.map(r => '<tr><td>'+esc(r.name)+'</td><td>'+esc(nice(r.opened))+'</td><td>'+(r.t || '')+'</td><td>'+(r.y || '')+'</td><td>'+(r.last ? esc(r.last)+' <span class="muted">('+ago(r.last)+')</span>' : '<span class="muted">never</span>')+'</td></tr>').join('')+
+    '</tbody></table></div></div>';
+  $('#actRe').onclick = () => { if(!ACT.busy) loadAct(); };
+}
 
 /* ---------- athlete days (Coach Reef only): each athlete's day exactly as written for them ---------- */
 const AD = { date: null, who: 'all', cache: {}, busy: false, parts: {} };
