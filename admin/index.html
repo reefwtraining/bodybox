@@ -50,6 +50,16 @@ header.top .wrap{display:flex;align-items:center;gap:18px;padding-block:12px;fle
 .who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
 main{padding:22px 0 60px}
 h2{font:400 30px/1.1 var(--display);margin:0 0 4px;letter-spacing:.02em}
+.ac-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:8px}.ac-head h2{font:400 34px var(--display);letter-spacing:.02em;margin:0}.ac-head p{margin:4px 0 0}
+.ac-sec{margin:22px 0}.ac-h{font:700 13px var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}.ac-h.red{color:var(--red)}.ac-h.gold{color:var(--gold)}
+.ac-alert{border:1px solid rgba(200,16,46,.5);background:rgba(200,16,46,.08);border-radius:12px;padding:10px 14px;margin:0 0 8px}.ac-alert p{margin:6px 0 0}.ac-tag{background:var(--red);color:#fff;border-radius:999px;padding:1px 9px;font:700 11px var(--cond);letter-spacing:.08em;text-transform:uppercase}
+.ac-chips{display:flex;flex-wrap:wrap;gap:8px}.ac-chip{border:1px solid rgba(232,180,76,.45);background:rgba(232,180,76,.08);border-radius:999px;padding:6px 12px;font-size:14px}.ac-chip b{color:var(--gold)}.ac-chip.bad{border-color:rgba(200,16,46,.45);background:rgba(200,16,46,.08)}.ac-chip.bad b{color:var(--chalk)}
+.ac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.ac-card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:6px}.ac-card.ac-ok{border-left-color:var(--green)}.ac-card.ac-warn{border-left-color:var(--gold)}.ac-card.ac-bad{border-left-color:var(--red)}
+.ac-top{display:flex;align-items:center;gap:8px;font-size:16px;margin-bottom:2px}.ac-row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.ac-row em{font-style:normal;color:var(--chalk)}
+.ac-dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--line);flex:none}.ac-ok .ac-dot,.ac-dot.ok{background:var(--green)}.ac-warn .ac-dot,.ac-dot.warn{background:var(--gold)}.ac-bad .ac-dot,.ac-dot.bad{background:var(--red)}.ac-key .ac-dot{margin:0 4px 0 10px}
+.ac-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:4px}.ac-week i{height:22px;border-radius:5px;background:#232323;font:700 11px var(--mono);font-style:normal;color:#111;display:grid;place-items:center}.ac-week i.on{background:var(--green)}.ac-week i.td{outline:1px solid var(--chalk);outline-offset:1px}
+.ac-pr{font-size:12px;color:var(--gold);font-weight:700}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:2px;text-align:left}
 button.stat:hover{border-color:#444}
@@ -351,7 +361,7 @@ async function loadAct(){
       const sd = s.data(), j = JSON.parse(sd.json || '{}'), A = j.A || {}; const at = sd.at; o.opened = at && at.toDate ? at.toDate().toISOString() : (typeof at === 'number' ? new Date(at).toISOString() : (typeof at === 'string' ? at : j.saved || null));
       const all = [].concat(A.log || [], A.personal || [], A.scores || [], Object.values(A.indr || {}));
       const dt = x => x.date || dayOfT(x.t);
-      all.forEach(x => { const d = dt(x); if(!d) return; if(d === td) o.t++; if(d === yd) o.y++; if(d > o.last) o.last = d; });
+      o.days = {}; all.forEach(x => { const d = dt(x); if(!d) return; o.days[d] = (o.days[d]||0) + 1; if(d === td) o.t++; if(d === yd) o.y++; if(d > o.last) o.last = d; });
       const best = {}; (A.log || []).forEach(x => { if(!x.lift || !x.w || /^m_/.test(x.lift)) return; (best[x.lift] = best[x.lift] || []).push(x); });
       for(const k in best){ const nw = best[k].filter(x => x.date >= wd), old = best[k].filter(x => x.date < wd); if(!nw.length || !old.length) continue;
         const a = Math.max(...nw.map(x => +x.w)), b = Math.max(...old.map(x => +x.w)); if(a > b) o.prs.push(k.replace(/_/g,' ') + ' ' + a + ' (was ' + b + ')'); }
@@ -363,20 +373,27 @@ async function loadAct(){
 }
 function renderAct(){
   if(!ACT.rows && !ACT.busy){ loadAct(); }
-  const R = ACT.rows || [];
-  const late = R.filter(r => !r.last || ago(r.last).match(/\d+ days/) && parseInt(ago(r.last)) >= 4);
+  const R = ACT.rows || [], td = today();
+  const gap = r => { if(!r.last) return 99; const [y,m,d] = r.last.split('-').map(Number); return Math.round((new Date(td+'T12:00') - new Date(y, m-1, d, 12)) / 864e5); };
+  const st = r => { const g = gap(r); return g <= 1 ? 'ok' : g <= 3 ? 'warn' : 'bad'; };
+  const last7 = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return ymd(d); });
+  const openedToday = R.filter(r => r.opened && ymd(new Date(r.opened)) === td).length;
+  const loggedT = R.filter(r => r.t).length, loggedY = R.filter(r => r.y).length, late = R.filter(r => st(r) === 'bad');
   const prs = R.filter(r => r.prs.length), fl = R.filter(r => r.feel.length);
-  $('#view').innerHTML = '<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Activity</h2><button class="btn ghost sm" id="actRe" type="button">'+(ACT.busy ? 'Loading…' : 'Refresh')+'</button></div>'+
-    '<p class="muted">Opened = the last time their app saved. Logs = lifts, scores and results with that date.'+(ACT.at ? ' Updated '+new Date(ACT.at).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' })+'.' : '')+'</p>'+
-    (fl.length ? '<h3>Tight / Pain this week</h3>'+fl.map(r => r.feel.map(x => '<p><b>'+esc(r.name)+'</b> · <span class="tag">'+esc(x.f)+'</span> '+esc(x.d)+(x.w ? ' · '+esc(x.w) : '')+(x.n ? '<br><span class="muted">'+esc(x.n)+'</span>' : '')+'</p>').join('')).join('') : '')+
-    (prs.length ? '<h3>New PRs this week</h3>'+prs.map(r => '<p><b>'+esc(r.name)+'</b>: '+esc(r.prs.join(', '))+'</p>').join('') : '')+
-    (late.length ? '<h3>No logs in 4+ days</h3><p>'+late.map(r => esc(r.name)+' <span class="muted">('+(r.last ? 'last '+esc(r.last) : 'never')+')</span>').join(' · ')+'</p>' : '')+
-    '<div class="tbl-wrap"><table style="min-width:640px"><thead><tr><th>Athlete</th><th>Opened the app</th><th>Logs today</th><th>Logs yesterday</th><th>Last log</th></tr></thead><tbody>'+
-    R.map(r => '<tr><td>'+esc(r.name)+'</td><td>'+esc(nice(r.opened))+'</td><td>'+(r.t || '')+'</td><td>'+(r.y || '')+'</td><td>'+(r.last ? esc(r.last)+' <span class="muted">('+ago(r.last)+')</span>' : '<span class="muted">never</span>')+'</td></tr>').join('')+
-    '</tbody></table></div></div>';
+  const first = n => esc(String(n).split(' ')[0].replace(/^./, c => c.toUpperCase()));
+  const card = r => '<div class="ac-card ac-'+st(r)+'"><div class="ac-top"><span class="ac-dot"></span><b>'+esc(r.name.replace(/\b\w/g, c => c.toUpperCase()))+'</b></div>'+
+    '<div class="ac-row"><span>Opened</span><em>'+esc(nice(r.opened))+'</em></div>'+
+    '<div class="ac-row"><span>Last log</span><em>'+(r.last ? esc(ago(r.last)) : 'never')+'</em></div>'+
+    '<div class="ac-week" title="Logs each day, last 7 days">'+last7.map(d => { const n = (r.days||{})[d] || 0; return '<i class="'+(n ? 'on' : '')+(d === td ? ' td' : '')+'" title="'+d+': '+n+'">'+(n || '')+'</i>'; }).join('')+'</div>'+
+    (r.prs.length ? '<div class="ac-pr">PR · '+esc(r.prs.join(' · '))+'</div>' : '')+'</div>';
+  $('#view').innerHTML = '<div class="ac-head"><div><h2>Activity</h2><p class="muted">Who\'s in the app, who\'s logging, and what needs your eye.'+(ACT.at ? ' Updated '+new Date(ACT.at).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' })+'.' : '')+'</p></div><button class="btn ghost sm" id="actRe" type="button">'+(ACT.busy ? 'Loading…' : 'Refresh')+'</button></div>'+
+    '<div class="stats"><div class="stat"><b>'+openedToday+'</b><span>opened the app today</span></div><div class="stat"><b style="color:var(--green)">'+loggedT+'</b><span>logged today</span></div><div class="stat"><b>'+loggedY+'</b><span>logged yesterday</span></div><div class="stat"><b style="color:var(--red)">'+late.length+'</b><span>no logs in 4+ days</span></div></div>'+
+    (fl.length ? '<section class="ac-sec"><h3 class="ac-h red">Tight / Pain this week</h3>'+fl.map(r => r.feel.map(x => '<div class="ac-alert"><b>'+esc(r.name)+'</b> <span class="ac-tag">'+esc(x.f)+'</span> <span class="muted">'+esc(x.d)+(x.w ? ' · '+esc(x.w) : '')+'</span>'+(x.n ? '<p>'+esc(x.n)+'</p>' : '')+'</div>').join('')).join('')+'</section>' : '')+
+    (prs.length ? '<section class="ac-sec"><h3 class="ac-h gold">New PRs this week</h3><div class="ac-chips">'+prs.map(r => r.prs.map(x => '<span class="ac-chip"><b>'+first(r.name)+'</b> '+esc(x)+'</span>').join('')).join('')+'</div></section>' : '')+
+    (late.length ? '<section class="ac-sec"><h3 class="ac-h red">Needs a nudge</h3><div class="ac-chips">'+late.map(r => '<span class="ac-chip bad"><b>'+first(r.name)+'</b> '+(r.last ? 'last log '+esc(ago(r.last)) : 'never logged')+'</span>').join('')+'</div></section>' : '')+
+    '<section class="ac-sec"><h3 class="ac-h">Everyone</h3><p class="muted ac-key"><span class="ac-dot ok"></span> logged today or yesterday <span class="ac-dot warn"></span> 2-3 days <span class="ac-dot bad"></span> 4+ days · boxes = logs per day, last 7 days</p><div class="ac-grid">'+(ACT.busy && !R.length ? '<p class="muted">Loading…</p>' : R.map(card).join(''))+'</div></section>';
   $('#actRe').onclick = () => { if(!ACT.busy) loadAct(); };
 }
-
 /* ---------- athlete days (Coach Reef only): each athlete's day exactly as written for them ---------- */
 const AD = { date: null, who: 'all', cache: {}, busy: false, parts: {} };
 const PROGMAP = { rt:'class', comp:'comp', build:'build', cardio:'cardio', garage:'garage', shiit:'shiit', yoga:'yoga' };
