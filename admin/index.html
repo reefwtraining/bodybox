@@ -508,8 +508,8 @@ async function athPlan(r){
       const I = CAL.ind, ka = j.ka || r.ka; out.me = out.me || r.meId || null; if(I && out.me && ka && I.ath && I.ath[out.me]){
         const k = await crypto.subtle.importKey('raw', b64d(ka), 'AES-GCM', false, ['decrypt']); const box = I.ath[out.me].d;
         const p = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv: b64d(box.iv) }, k, b64d(box.ct))));
-        out.items = (p.items || []).filter(it => !it.who || it.who.includes(out.me)); } } }catch(e){}
-  if(!out.items.length && r.ka && r.meId && CAL.ind && CAL.ind.ath && CAL.ind.ath[r.meId]){ try{ const k = await crypto.subtle.importKey('raw', b64d(r.ka), 'AES-GCM', false, ['decrypt']); const box = CAL.ind.ath[r.meId].d; const p = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv: b64d(box.iv) }, k, b64d(box.ct)))); out.me = r.meId; out.items = (p.items || []).filter(it => !it.who || it.who.includes(out.me)); }catch(e){} } /* Nov 29: members/{uid}.ka works before they open the app */
+        out.items = (p.items || []).filter(it => !it.who || it.who.includes(out.me)); out.aims = p.aims || {}; } } }catch(e){}
+  if(!out.items.length && r.ka && r.meId && CAL.ind && CAL.ind.ath && CAL.ind.ath[r.meId]){ try{ const k = await crypto.subtle.importKey('raw', b64d(r.ka), 'AES-GCM', false, ['decrypt']); const box = CAL.ind.ath[r.meId].d; const p = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv: b64d(box.iv) }, k, b64d(box.ct)))); out.me = r.meId; out.items = (p.items || []).filter(it => !it.who || it.who.includes(out.me)); out.aims = p.aims || {}; }catch(e){} } /* Nov 29: members/{uid}.ka works before they open the app */
   out.res = Object.assign({}, (out.A && out.A.indr) || {});
   ((out.A && out.A.personal) || []).forEach(x => { if(x && x.src && (!out.res[x.src] || (x.t||0) >= (out.res[x.src].t||0))) out.res[x.src] = x; });
   try{ const cs = await getDocs(collection(fs, 'data', 'users', r.id)); cs.docs.filter(d => d.id.startsWith('cl_')).map(d => { try{ return JSON.parse(d.data().json); }catch(e){ return null; } }).filter(Boolean).sort((a, b) => (a.r.t||0) - (b.r.t||0))
@@ -551,8 +551,19 @@ function intakeHtml(A){
   const rows = L.filter(([k]) => v(q[k]).trim()).map(([k, t]) => '<div><b>'+esc(t)+'</b><span>'+esc(v(q[k]))+'</span></div>').join('');
   return '<details class="iq-box"><summary>Questionnaire · answered '+esc(String(q.at||'').slice(0,10))+'</summary><div class="iq-rows">'+rows+'</div></details>';
 }
+/* Dec 1: Reef wants each athlete's day in the same order as their aim ("YOUR DAY, IN ORDER": 1. Cardio..., 2. Athlete Comp...). Unlabeled steps go with the step before. */
+function aimOrder(aim, have){
+  const body = String((aim && aim.body) || ''), i = body.search(/your day,? in order/i); if(i < 0) return [];
+  const out = []; let last = '';
+  body.slice(i).split('\n').slice(1).forEach(l => { const m = l.match(/^\s*[-*]\s*(?:\*\*)?\s*\d+\.?\s*(?:\*\*)?\s*(.*)$/); if(!m) return; const t = m[1].trim().toLowerCase();
+    let k = /^(cardio|run\b|your run|miles up|the run)/.test(t) ? 'cardio' : /^(athlete comp|comp\b)/.test(t) ? 'comp' : /^(body ?box )?building/.test(t) ? 'build' : /^(class|rebuilt|rt\b)/.test(t) ? 'class' : /^garage/.test(t) ? 'garage' : '';
+    if(!k) k = last || (have.includes('comp') ? 'comp' : have.includes('class') ? 'class' : '');
+    if(k && have.includes(k) && !out.includes(k)) out.push(k); if(k) last = k; });
+  return out;
+}
 function adDayHtml(r, plan, ds){
-  const progs = [...new Set((r.progs||[]).map(p => PROGMAP[p]).filter(Boolean))];
+  let progs = [...new Set((r.progs||[]).map(p => PROGMAP[p]).filter(Boolean))];
+  const ord = aimOrder(plan.aims && plan.aims[ds], progs); if(ord.length) progs = ord.concat(progs.filter(p => !ord.includes(p)));
   const items = plan.items.filter(it => it.date === ds);
   let h = ''; const offList = [];
   for(const pk of progs){
