@@ -508,7 +508,7 @@ function dropICS(){
 // Works where the browser lets a web app set volume (Android, computers). iPhone keeps full volume but still goes straight to the next song.
 const CAN_VOL=(()=>{ try{ const a=new Audio(); a.volume=0.5; return a.volume===0.5; }catch(e){ return false; } })();
 const FADE_OUT=4, FADE_IN=1.2; let fadeIv=null;
-function fadeIn(){ if(!CAN_VOL) return; clearInterval(fadeIv); audio.volume=0; const t0=performance.now(); fadeIv=setInterval(()=>{ const p=Math.min(1,(performance.now()-t0)/(FADE_IN*1000)); audio.volume=p; if(p>=1){ clearInterval(fadeIv); fadeIv=null; } },50); }
+function fadeIn(){ /* fades now follow the song clock in timeupdate, so a locked screen can never leave a song silent */ }
 
 // ---------- Lyrics and Behind the song (only open when tapped) ----------
 let LYR=null, STO=null, panelMode=null;
@@ -593,7 +593,11 @@ function fadeTo(set,i){
   const iv=setInterval(()=>{ n++; audio.volume=Math.max(0,v0*(1-n/20)); if(n>=20){ clearInterval(iv); start(set,set.tracks,i); audio.volume=v0; } },150);
 }
 const SILENT="data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA"; let unlocked=false, cache=new Map(), loadId=0;
-function getBlob(f){ if(!cache.has(f)){ const p=decryptSong(f); p.catch(()=>cache.delete(f)); cache.set(f,p); if(cache.size>4){ const k=cache.keys().next().value; if(k!==f){ cache.get(k).then(u=>URL.revokeObjectURL(u)).catch(()=>{}); cache.delete(k);} } } return cache.get(f); }
+function getBlob(f){ if(cache.has(f)){ const p=cache.get(f); cache.delete(f); cache.set(f,p); return p; }
+  const p=decryptSong(f); p.catch(()=>{ if(cache.get(f)===p) cache.delete(f); }); cache.set(f,p);
+  const keep=new Set([f, queue[qi]&&queue[qi][1], queue[qi+1]&&queue[qi+1][1]]);
+  for(const k of [...cache.keys()]){ if(cache.size<=5) break; if(keep.has(k)) continue; const old=cache.get(k); cache.delete(k); old.then(u=>{ if(audio.src!==u) URL.revokeObjectURL(u); }).catch(()=>{}); }
+  return p; }
 const RAW="https://raw.githubusercontent.com/reefwtraining/bodybox/music-files/a/";
 async function decryptSong(f){
   const key=await window.__bbmKeyP;
@@ -608,9 +612,21 @@ function loadAndPlay(f){
   const id=++loadId;
   if(!unlocked){ audio.src=SILENT; audio.play().then(()=>{unlocked=true;}).catch(()=>{}); }
   npS.textContent=(qset?qset.name:"")+" · loading…";
-  getBlob(f).then(u=>{ if(id!==loadId) return; audio.src=u; npS.textContent=qset?qset.name:""; audio.play().catch(()=>{}); })
-   .catch(()=>{ if(id!==loadId) return; npS.textContent="Couldn't load this song. Check your connection and tap it again."; });
+  const tryLoad=n=>getBlob(f).then(u=>{ if(id!==loadId) return; audio.src=u; npS.textContent=qset?qset.name:""; startPlay(id); })
+   .catch(()=>{ if(id!==loadId) return;
+     if(n<3){ npS.textContent=(qset?qset.name:"")+" · retrying…"; setTimeout(()=>{ if(id===loadId) tryLoad(n+1); }, 1500*(n+1)); return; }
+     if(qi<queue.length-1){ npS.textContent="Skipped a song that wouldn't load"; finishTrack("skip"); qi++; play(); }
+     else npS.textContent="Couldn't load this song. Check your connection and tap it again."; });
+  tryLoad(0);
 }
+function startPlay(id){
+  audio.play().catch(()=>{ if(id!==loadId) return;
+    const again=()=>{ if(id===loadId && audio.paused) audio.play().catch(()=>{ if(id===loadId) npS.textContent="Tap play to keep going"; }); };
+    audio.addEventListener("canplay",again,{once:true}); setTimeout(again,1200); });
+}
+audio.addEventListener("error",()=>{ if(!audio.src||audio.src.startsWith("data:")||!queue[qi]) return; const f=queue[qi][1], at=audio.currentTime;
+  if(audio.__retry===f) return; audio.__retry=f; cache.delete(f); const id=loadId;
+  getBlob(f).then(u=>{ if(id!==loadId) return; audio.src=u; audio.addEventListener("loadedmetadata",()=>{ try{ audio.currentTime=at; }catch(e){} },{once:true}); startPlay(id); }).catch(()=>{ if(id===loadId && qi<queue.length-1){ qi++; play(); } }); });
 let trk=null;
 const songKey = f => String(f||"").replace(/^audio\//,"").replace(/\.[a-z0-9]+$/i,"");
 function finishTrack(kind){
@@ -675,7 +691,7 @@ function play(){
   npArt.style.setProperty("--g",grad(qset?qset.id:"search")); const cv=COVER[t[1]]; npArt.classList.toggle("photo",!!cv); npArt.querySelector("img").src=cv||"tape.png"; player.classList.add("on");
   len.textContent=fmt(t[2]); syncFull(); mark(); rateUI();
   trk={ k:songKey(t[1]), secs:0, dur:t[2], last:null }; window.__bbmTrack && window.__bbmTrack(trk.k,{ev:"start"});
-  loadAndPlay(t[1]); prefetch(queue[qi+1]);
+  audio.__retry=null; loadAndPlay(t[1]); prefetch(queue[qi+1]);
   if("mediaSession" in navigator){ try{ navigator.mediaSession.metadata=new MediaMetadata({title:t[0],artist:"BODYBOX Music",album:qset?qset.name:"",artwork:[{src:new URL(COVER[t[1]]||"headphones-lg.jpg",location.href).href,sizes:"600x600",type:"image/jpeg"}]}); }catch(e){} }
 }
 function mark(){
@@ -692,9 +708,9 @@ audio.addEventListener("pause",()=>{ ppIcon.innerHTML='<path d="M7 4l13 8-13 8z"
 audio.addEventListener("ended",()=>{ if(audio.src.startsWith("data:")) return; finishTrack("complete"); step(1); });
 audio.addEventListener("timeupdate",()=>{ if(!trk||audio.src.startsWith("data:")) return; const c=audio.currentTime; if(trk.last!=null && !seeking){ const d=c-trk.last; if(d>0 && d<2) trk.secs+=d; } trk.last=c; });
 audio.addEventListener("seeking",()=>{ if(trk) trk.last=null; });
-audio.addEventListener("timeupdate",()=>{ if(!CAN_VOL||!audio.duration||audio.src.startsWith("data:")||seeking) return; const left=audio.duration-audio.currentTime; if(left<FADE_OUT && qi<queue.length-1){ clearInterval(fadeIv); audio.volume=Math.max(0,Math.min(1,left/FADE_OUT)); } else if(left>=FADE_OUT && audio.volume<1 && !fadeIv) audio.volume=1; });
-audio.addEventListener("playing",()=>{ if(CAN_VOL && audio.currentTime<1 && !audio.src.startsWith("data:")) fadeIn(); });
-audio.addEventListener("seeked",()=>{ if(CAN_VOL && audio.duration && audio.duration-audio.currentTime>=FADE_OUT){ clearInterval(fadeIv); fadeIv=null; audio.volume=1; } });
+audio.addEventListener("timeupdate",()=>{ if(!CAN_VOL||!audio.duration||audio.src.startsWith("data:")||seeking) return; const c=audio.currentTime, left=audio.duration-c; let v=1; if(left<FADE_OUT && qi<queue.length-1) v=left/FADE_OUT; if(c<FADE_IN && qi>0) v=Math.min(v,Math.max(0.15,c/FADE_IN)); audio.volume=Math.max(0,Math.min(1,v)); });
+audio.addEventListener("playing",()=>{ if(CAN_VOL && audio.volume<0.15) audio.volume=audio.currentTime<FADE_IN?0.15:1; });
+audio.addEventListener("seeked",()=>{ if(CAN_VOL && audio.duration && audio.duration-audio.currentTime>=FADE_OUT) audio.volume=1; });
 window.addEventListener("pagehide",()=>finishTrack("leave"));
 document.getElementById("fDl").onclick=getClip;
 document.getElementById("fLy").onclick=()=>panelMode==="lyrics"?closePanel():openPanel("lyrics");
