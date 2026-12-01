@@ -343,11 +343,15 @@ function showSignIn(msg){
 let ME = null, IS_COACH = false, DAYS_OK = false;
 // Athlete days: Coach Reef's own logins only (his coach email and the Team BodyBox account). Not Jameson.
 const DAYS_EMAILS = ['reefwtraining@gmail.com', 'teambodybox@gmail.com'];
+// Dec 1: translation view. Jameson sees only Camilo's day (read only) so he can translate it for Coach Reef. Key = email, value = athlete uids.
+const VIEW_ONLY = { 'jamesoncuesta@gmail.com': ['RYp7XzvBOUd1Iz3OQTkpYEjAJB42'] };
+let VIEW_IDS = null;
 onAuthStateChanged(auth, async u => {
   if(!u){ showSignIn(''); return; }
   gate('<p>Checking your access…</p>');
   IS_COACH = COACHES.includes((u.email||'').toLowerCase());
   DAYS_OK = DAYS_EMAILS.includes((u.email||'').toLowerCase());
+  VIEW_IDS = DAYS_OK ? null : (VIEW_ONLY[(u.email||'').toLowerCase()] || null);
   let md = {}; try{ const s = await getDoc(doc(fs, 'members', u.uid)); md = s.exists() ? s.data() : {}; }catch(e){}
   if(!IS_COACH && !(md.admin && md.approved)){ gate('<p>This page is for BODYBOX staff only. You\'re signed in as '+esc(u.email)+'.</p><button class="btn ghost" id="gOut">Sign out</button>'); $('#gOut').onclick = () => signOut(auth); return; }
   ME = { uid: u.uid, name: md.name || u.displayName || (IS_COACH ? 'Coach Reef' : 'Admin'), badge: md.coachBadge || '' };
@@ -355,6 +359,7 @@ onAuthStateChanged(auth, async u => {
   $('#gate').hidden = true; $('#appRoot').hidden = false;
   $('#outBtn').onclick = () => signOut(auth);
   if(DAYS_OK){ $('#tabDays').hidden = false; $('#tabAct').hidden = false; }
+  else if(VIEW_IDS){ $('#tabDays').hidden = false; $('#tabDays').textContent = 'Translate'; }
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => go(b.dataset.tab));
   live(); go(IS_COACH || DAYS_OK ? 'calendar' : 'members');
 });
@@ -373,7 +378,7 @@ function live(){
   onSnapshot(collection(fs, 'challenges'), s => { D.ch = s.docs.map(d => Object.assign({ id: d.id }, d.data())); if(TAB === 'challenges') redraw(); }, () => {});
 }
 function go(t){ TAB = t; document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t))); render(); }
-function render(){ if((TAB === 'days' || TAB === 'activity') && !DAYS_OK) TAB = 'members'; ({ activity: renderAct, days: renderDays, invite: renderInvite, calendar: renderCal, members: renderMembers, events: renderEvents, challenges: renderCh, prices: renderPrices, music: renderMusic })[TAB](); }
+function render(){ if(((TAB === 'days' && !VIEW_IDS) || TAB === 'activity') && !DAYS_OK) TAB = 'members'; ({ activity: renderAct, days: renderDays, invite: renderInvite, calendar: renderCal, members: renderMembers, events: renderEvents, challenges: renderCh, prices: renderPrices, music: renderMusic })[TAB](); }
 
 /* ---------- calendar: the week's programming per track, like SugarWOD ---------- */
 const TRACKS = [['class','RT Movement','VXW86K','rt'],['comp','Athlete Comp','WGC534','comp'],['build','Building','RMXGZJ','build'],['cardio','Cardio','WQH7V7','cardio'],['garage','Garage Box','ZUBVXM','garage'],['shiit','S.H.I.I.T','56EG63','shiit'],['yoga','Yoga & Toning','GN83T7','yoga']];
@@ -698,10 +703,10 @@ async function renderDays(side){
   const box = side ? $('#adSide') : $('#view'); if(!box) return;
   if(!CAL.mem){ box.innerHTML = '<h2>Athlete days</h2><p class="muted">Loading the programming…</p>'; if(!CAL.loading) loadProgramming(); return; }
   if(!CAL.loading && Date.now() - (CAL.at || 0) > 60000){ loadProgramming(); }
-  const list = people().filter(r => r.approved && !isStaff(r) && (r.progs||[]).some(p => PROGMAP[p])).sort((a, b) => ((b.progs||[]).includes('personal') - (a.progs||[]).includes('personal')) || String(a.name).localeCompare(String(b.name)));
+  const list = people().filter(r => r.approved && !isStaff(r) && (r.progs||[]).some(p => PROGMAP[p]) && (!VIEW_IDS || VIEW_IDS.includes(r.id))).sort((a, b) => ((b.progs||[]).includes('personal') - (a.progs||[]).includes('personal')) || String(a.name).localeCompare(String(b.name)));
   const [y,mo,d] = AD.date.split('-').map(Number), dl = new Date(y, mo-1, d).toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' });
   const show = AD.who === 'all' ? list : list.filter(r => r.id === AD.who);
-  box.innerHTML = (side ? '<h3 class="ad-h">Athlete days</h3><p class="note" style="margin:0 0 8px">Each athlete\'s day as written for them. Gold = just for them. Tap a day on the calendar to switch.</p>' : '<h2>Athlete days</h2><p class="note">Each athlete\'s day exactly as it reads in their app: their programs, with anything written just for them in gold. Only you can see this.</p>')+
+  box.innerHTML = (side ? '<h3 class="ad-h">Athlete days</h3><p class="note" style="margin:0 0 8px">Each athlete\'s day as written for them. Gold = just for them. Tap a day on the calendar to switch.</p>' : (VIEW_IDS ? '<h2>Translate</h2><p class="note">'+esc(list.map(r => String(r.name||'').split(' ')[0]).join(', ')||'Your athlete')+'\'s day, exactly as it reads in the app. Gold = written just for him by Coach Reef. Read it, then translate it for him. Nothing here can be changed.</p>' : '<h2>Athlete days</h2><p class="note">Each athlete\'s day exactly as it reads in their app: their programs, with anything written just for them in gold. Only you can see this.</p>'))+
     '<div class="ad-bar"><button class="btn ghost sm" data-ad="-1">‹ Prev</button><b style="min-width:150px;text-align:center">'+esc(dl)+'</b><button class="btn ghost sm" data-ad="1">Next ›</button><button class="btn ghost sm" data-ad="0">Today</button></div>'+
     '<div class="ad-bar"><div class="chips"><button type="button" data-adw="all" aria-pressed="'+(AD.who === 'all')+'">Everyone</button>'+list.map(r => '<button type="button" data-adw="'+r.id+'" aria-pressed="'+(AD.who === r.id)+'">'+esc(String(r.name||'').split(' ')[0])+'</button>').join('')+'</div></div>'+
     '<div class="adList"><p class="muted">Loading their days…</p></div>';
@@ -710,7 +715,7 @@ async function renderDays(side){
   const ds = AD.date, html = [];
   for(const r of show){ const plan = await athPlan(r); AD.qa = plan.qa; AD.ds = ds; AD.A = plan.A; AD.res = plan.res || {}; AD.uid = r.id; AD.nm = String(r.name||'').split(' ')[0];
     const tags = (r.progs||[]).map(p => p === 'personal' ? 'Personal' : PNAME[PROGMAP[p]] || p).join(' · ');
-    html.push('<div class="ad-ath"><h3>'+esc(r.name||'')+'</h3><p class="sub">'+esc(tags)+(plan.items.length || !(r.progs||[]).includes('personal') ? '' : ' · personal plan not readable yet (they need to open the app once)')+'</p>'+intakeHtml(plan.A)+adDayHtml(r, plan, ds)+'</div>'); }
+    html.push('<div class="ad-ath"><h3>'+esc(r.name||'')+'</h3><p class="sub">'+esc(tags)+(plan.items.length || !(r.progs||[]).includes('personal') ? '' : ' · personal plan not readable yet (they need to open the app once)')+'</p>'+(VIEW_IDS ? '' : intakeHtml(plan.A))+adDayHtml(r, plan, ds)+'</div>'); }
   const L = box.isConnected && box.querySelector('.adList');
   if(L && AD.date === ds) L.innerHTML = html.join('') || '<p class="muted">No athletes.</p>';
 }
