@@ -4152,7 +4152,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
       const p = it.pos || { t:'end' };
       if(p.t === 'plan'){ if(entry && p.i < n && p.i >= 0) plans[p.i] = it; return; } // Nov 27: Reef's Plan for a team card (shows as its own tab on that card)
       if(it.prog === 'own' || !entry) own.push(it);
-      else if(p.t === 'replace' && p.i < n) rep[p.i] = it;
+      else if((p.t === 'replace' || (p.t === 'after' && p.i >= 0 && /your version$/i.test(it.title||'') && !rep[p.i])) && p.i < n) rep[p.i] = it; // Nov 30: a 'your version' card always takes the team card's place
       else if(p.t === 'after' && p.i < n && p.i >= -1) (after[p.i] = after[p.i] || []).push(it);
       else end.push(it);
     });
