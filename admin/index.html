@@ -343,7 +343,7 @@ function showSignIn(msg){
 let ME = null, IS_COACH = false, DAYS_OK = false;
 // Athlete days: Coach Reef's own logins only (his coach email and the Team BodyBox account). Not Jameson.
 const DAYS_EMAILS = ['reefwtraining@gmail.com', 'teambodybox@gmail.com'];
-// Dec 1: translation view. Jameson sees only Camilo's day (read only) so he can translate it for Coach Reef. Key = email, value = athlete uids.
+// Dec 1: Athlete view. Jameson sees only Camilo's day (read only) so he can translate it for Coach Reef. Key = email, value = athlete uids.
 const VIEW_ONLY = { 'jamesoncuesta@gmail.com': ['RYp7XzvBOUd1Iz3OQTkpYEjAJB42'] };
 let VIEW_IDS = null;
 onAuthStateChanged(auth, async u => {
@@ -359,7 +359,7 @@ onAuthStateChanged(auth, async u => {
   $('#gate').hidden = true; $('#appRoot').hidden = false;
   $('#outBtn').onclick = () => signOut(auth);
   if(DAYS_OK){ $('#tabDays').hidden = false; $('#tabAct').hidden = false; }
-  else if(VIEW_IDS){ $('#tabDays').hidden = false; $('#tabDays').textContent = 'Translate'; }
+  else if(VIEW_IDS){ $('#tabDays').hidden = false; $('#tabDays').textContent = 'Athlete'; }
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => go(b.dataset.tab));
   live(); go(IS_COACH || DAYS_OK ? 'calendar' : 'members');
 });
@@ -706,7 +706,7 @@ async function renderDays(side){
   const list = people().filter(r => r.approved && !isStaff(r) && (r.progs||[]).some(p => PROGMAP[p]) && (!VIEW_IDS || VIEW_IDS.includes(r.id))).sort((a, b) => ((b.progs||[]).includes('personal') - (a.progs||[]).includes('personal')) || String(a.name).localeCompare(String(b.name)));
   const [y,mo,d] = AD.date.split('-').map(Number), dl = new Date(y, mo-1, d).toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' });
   const show = AD.who === 'all' ? list : list.filter(r => r.id === AD.who);
-  box.innerHTML = (side ? '<h3 class="ad-h">Athlete days</h3><p class="note" style="margin:0 0 8px">Each athlete\'s day as written for them. Gold = just for them. Tap a day on the calendar to switch.</p>' : (VIEW_IDS ? '<h2>Translate</h2><p class="note">'+esc(list.map(r => String(r.name||'').split(' ')[0]).join(', ')||'Your athlete')+'\'s day, exactly as it reads in the app. Gold = written just for him by Coach Reef. Read it, then translate it for him. Nothing here can be changed.</p>' : '<h2>Athlete days</h2><p class="note">Each athlete\'s day exactly as it reads in their app: their programs, with anything written just for them in gold. Only you can see this.</p>'))+
+  box.innerHTML = (side ? '<h3 class="ad-h">Athlete days</h3><p class="note" style="margin:0 0 8px">Each athlete\'s day as written for them. Gold = just for them. Tap a day on the calendar to switch.</p>' : (VIEW_IDS ? '<h2>Athlete</h2><p class="note">'+esc(list.map(r => String(r.name||'').split(' ')[0]).join(', ')||'Your athlete')+'\'s day, exactly as it reads in the app. Gold = written just for him by Coach Reef. Read it so you can help him with it. Nothing here can be changed.</p>' : '<h2>Athlete days</h2><p class="note">Each athlete\'s day exactly as it reads in their app: their programs, with anything written just for them in gold. Only you can see this.</p>'))+
     '<div class="ad-bar"><button class="btn ghost sm" data-ad="-1">‹ Prev</button><b style="min-width:150px;text-align:center">'+esc(dl)+'</b><button class="btn ghost sm" data-ad="1">Next ›</button><button class="btn ghost sm" data-ad="0">Today</button></div>'+
     '<div class="ad-bar"><div class="chips"><button type="button" data-adw="all" aria-pressed="'+(AD.who === 'all')+'">Everyone</button>'+list.map(r => '<button type="button" data-adw="'+r.id+'" aria-pressed="'+(AD.who === r.id)+'">'+esc(String(r.name||'').split(' ')[0])+'</button>').join('')+'</div></div>'+
     '<div class="adList"><p class="muted">Loading their days…</p></div>';
