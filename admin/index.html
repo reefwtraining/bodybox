@@ -344,7 +344,7 @@ let ME = null, IS_COACH = false, DAYS_OK = false;
 // Athlete days: Coach Reef's own logins only (his coach email and the Team BodyBox account). Not Jameson.
 const DAYS_EMAILS = ['reefwtraining@gmail.com', 'teambodybox@gmail.com'];
 // Dec 1: Jameson gets Athlete days like Coach Reef, read only, for the athletes listed here (Camilo, Story, Keith). Key = email, value = athlete uids.
-const VIEW_ONLY = { 'jamesoncuesta@gmail.com': ['RYp7XzvBOUd1Iz3OQTkpYEjAJB42', 'aJ88fKIctbRrCUrzAfWxJPVyZ5j2', 'UabHA7k4P1PkEg1pi6zdkwdUCSu1', 'name:eric'] }; // Camilo, Story, Keith, Eric (by first name until his account exists)
+const VIEW_ONLY = { 'jamesoncuesta@gmail.com': ['RYp7XzvBOUd1Iz3OQTkpYEjAJB42', 'aJ88fKIctbRrCUrzAfWxJPVyZ5j2', 'UabHA7k4P1PkEg1pi6zdkwdUCSu1', 'FQOgOI3LyNNnegzchgA39ZJj0FL2'] }; // Camilo, Story, Keith, Eric
 let VIEW_IDS = null;
 onAuthStateChanged(auth, async u => {
   if(!u){ showSignIn(''); return; }
