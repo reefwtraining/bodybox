@@ -689,7 +689,7 @@ function adLogSheet(uid, item, title, nm){
       if(!rows.length) return err(bw ? 'Enter the reps for at least one set.' : 'Enter the weight for at least one set. Tap "Use the card weights" to fill them in.');
       let lift = Q('#alL').value; if(lift === '__new'){ const nmv = title.replace(/\s*·.*$/, '').replace(/,? your version/i, '').trim(); lift = 'm_'+nmv.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 30); move = { k: lift, n: nmv }; }
       rr.sets = rows; rr.s = rows.map(x => (bw ? 'BW' : x.w)+'×'+x.reps).join(', '); const top = rows.reduce((a, x) => x.w > a.w ? x : a, rows[0]); if(!bw){ rr.w = top.w; rr.reps = top.reps; }
-      if(lift) logs = rows.map((x, i) => Object.assign({ id: 'cl-'+item+'-'+now.toString(36)+'-'+i, lift, w: x.w, u: 'lb', reps: Math.min(50, x.reps), date, t: now + i, set: i+1, src: 'cl-'+item }, bw ? { bw: true } : {}, i === 0 ? { note: 'Entered by Coach Reef' } : {}));
+      if(lift) logs = rows.map((x, i) => Object.assign({ id: 'cl-'+item+'-'+now.toString(36)+'-'+i, lift, w: x.w, u: 'lb', reps: Math.min(50, x.reps), date, t: now + i, set: i+1, src: 'cl-'+item }, bw ? { bw: true } : {}));
     } else if(Q('#alTot')){
       const vals = QA('.as').map(x => x.value.trim()); if(!vals.some(Boolean)) return err('Enter at least one set.');
       rr.splits = vals;
