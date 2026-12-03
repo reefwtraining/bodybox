@@ -270,6 +270,7 @@ td{font-size:15px}
 .acc,.pst{font-size:14px}
 /* empty states */
 .empty,.cempty,td[colspan]{color:#A9A49C;font-size:15px}
+.ac-nud{display:grid;gap:8px}.ac-nrow{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
 </style>
 </head>
 <body>
@@ -340,7 +341,7 @@ function showSignIn(msg){
     catch(x){ $('#gErr').textContent = /network/.test(x.code||'') ? 'No connection. Try again.' : 'That email and password don\'t match.'; b.disabled = false; } };
   $('#gForgot').onclick = async () => { const em = $('#gEm').value.trim(); if(!em){ $('#gErr').textContent = 'Type your email, then tap Forgot password.'; return; } try{ await sendPasswordResetEmail(auth, em); $('#gErr').textContent = 'Check your email for a reset link.'; }catch(x){ $('#gErr').textContent = 'Couldn\'t send it. Check the email.'; } };
 }
-let ME = null, IS_COACH = false, DAYS_OK = false;
+let ME = null, IS_COACH = false, DAYS_OK = false, ACT_OK = false;
 // Athlete days: Coach Reef's own logins only (his coach email and the Team BodyBox account). Not Jameson.
 const DAYS_EMAILS = ['reefwtraining@gmail.com', 'teambodybox@gmail.com'];
 // Dec 1: Jameson gets Athlete days like Coach Reef, read only, for the athletes listed here (Camilo, Story, Keith). Key = email, value = athlete uids.
@@ -358,8 +359,10 @@ onAuthStateChanged(auth, async u => {
   $('#whoName').textContent = ME.name + (IS_COACH ? ' · Head Coach' : ' · Admin');
   $('#gate').hidden = true; $('#appRoot').hidden = false;
   $('#outBtn').onclick = () => signOut(auth);
+  ACT_OK = DAYS_OK || !!(md.admin && md.approved); /* Dec 3: Jameson (admin) sees Activity + Needs a nudge */
   if(DAYS_OK){ $('#tabDays').hidden = false; $('#tabAct').hidden = false; }
   else if(VIEW_IDS){ $('#tabDays').hidden = false; }
+  if(ACT_OK) $('#tabAct').hidden = false;
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => go(b.dataset.tab));
   live(); go(IS_COACH || DAYS_OK ? 'calendar' : 'members');
 });
@@ -378,7 +381,7 @@ function live(){
   onSnapshot(collection(fs, 'challenges'), s => { D.ch = s.docs.map(d => Object.assign({ id: d.id }, d.data())); if(TAB === 'challenges') redraw(); }, () => {});
 }
 function go(t){ TAB = t; document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t))); render(); }
-function render(){ if(((TAB === 'days' && !VIEW_IDS) || TAB === 'activity') && !DAYS_OK) TAB = 'members'; ({ activity: renderAct, days: renderDays, invite: renderInvite, calendar: renderCal, members: renderMembers, events: renderEvents, challenges: renderCh, prices: renderPrices, music: renderMusic })[TAB](); }
+function render(){ if(((TAB === 'days' && !VIEW_IDS && !DAYS_OK) || (TAB === 'activity' && !ACT_OK))) TAB = 'members'; ({ activity: renderAct, days: renderDays, invite: renderInvite, calendar: renderCal, members: renderMembers, events: renderEvents, challenges: renderCh, prices: renderPrices, music: renderMusic })[TAB](); }
 
 /* ---------- calendar: the week's programming per track, like SugarWOD ---------- */
 const TRACKS = [['class','RT Movement','VXW86K','rt'],['comp','Athlete Comp','WGC534','comp'],['build','Building','RMXGZJ','build'],['cardio','Cardio','WQH7V7','cardio'],['garage','Garage Box','ZUBVXM','garage'],['shiit','S.H.I.I.T','56EG63','shiit'],['yoga','Yoga & Toning','GN83T7','yoga']];
@@ -450,7 +453,7 @@ async function openDay(ds){
 
 
 /* ---------- activity (Coach Reef only): who opened the app, who logged, PRs, Tight/Pain ---------- */
-const ACT = { rows: null, busy: false, at: 0 };
+const ACT = { rows: null, busy: false, at: 0, sent: {} };
 const dayOfT = t => t ? ymd(new Date(t)) : '';
 const ago = ds => { if(!ds) return 'never'; const [y,m,d] = ds.split('-').map(Number); const n = Math.round((new Date(today()+'T12:00') - new Date(y, m-1, d, 12)) / 864e5); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago'; };
 const nice = t => { if(!t) return '—'; const d = new Date(t); if(isNaN(d)) return '—'; const ds = ymd(d); return (ds === today() ? 'Today' : ago(ds) === 'yesterday' ? 'Yesterday' : d.toLocaleDateString([], { weekday:'short', month:'short', day:'numeric' })) + ' ' + d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }); };
@@ -461,7 +464,7 @@ async function loadAct(){
   ACT.rows = await Promise.all(mem.map(async r => {
     const o = { id: r.id, name: r.name, opened: null, t: 0, y: 0, last: '', prs: [], feel: [] };
     try{ const s = await getDoc(doc(fs, 'data', 'users', r.id, 'bodybox')); if(!s.exists()){ o.skip = true; return o; }
-      const sd = s.data(), j = JSON.parse(sd.json || '{}'), A = j.A || {}; const at = sd.at; o.opened = at && at.toDate ? at.toDate().toISOString() : (typeof at === 'number' ? new Date(at).toISOString() : (typeof at === 'string' ? at : j.saved || null));
+      const sd = s.data(), j = JSON.parse(sd.json || '{}'), A = j.A || {}; o.intake = !!A.intake; const at = sd.at; o.opened = at && at.toDate ? at.toDate().toISOString() : (typeof at === 'number' ? new Date(at).toISOString() : (typeof at === 'string' ? at : j.saved || null));
       const all = [].concat(A.log || [], A.personal || [], A.scores || [], Object.values(A.indr || {}));
       const dt = x => x.date || dayOfT(x.t);
       o.days = {}; all.forEach(x => { const d = dt(x); if(!d) return; o.days[d] = (o.days[d]||0) + 1; if(d === td) o.t++; if(d === yd) o.y++; if(d > o.last) o.last = d; });
@@ -484,6 +487,17 @@ function renderAct(){
   const loggedT = R.filter(r => r.t).length, loggedY = R.filter(r => r.y).length, late = R.filter(r => st(r) === 'bad');
   const prs = R.filter(r => r.prs.length), fl = R.filter(r => r.feel.length);
   const first = n => esc(String(n).split(' ')[0].replace(/^./, c => c.toUpperCase()));
+  const openGap = r => { if(!r.opened) return 99; const d = new Date(r.opened); if(isNaN(d)) return 99; return Math.round((new Date(td+'T12:00') - new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12)) / 864e5); };
+  const NUD = R.map(r => { const why = []; const g = gap(r), og = openGap(r);
+    if(g >= 4) why.push(r.last ? 'no logs in '+g+' days' : 'never logged');
+    if(og >= 3) why.push(r.opened ? 'hasn\'t opened the app in '+og+' days' : 'never opened the app');
+    if(!r.intake) why.push('no questionnaire');
+    return { r, why, g, og }; }).filter(x => x.why.length).sort((a, b) => b.why.length - a.why.length || b.g - a.g);
+  const nudgeMsg = x => { const n = String(x.r.name).split(' ')[0].replace(/^./, c => c.toUpperCase()); const parts = [];
+    if(x.og >= 3) parts.push('open the BODYBOX app when you get a chance. Your training and Coach Reef\'s notes are in there for you');
+    if(x.g >= 4) parts.push('log what you do, even if it\'s not the full day. Your scores are how Coach Reef keeps your program right for you');
+    if(!x.r.intake) parts.push('fill out the short questionnaire in the app (your goals, anything that hurts, where you train). It takes two minutes');
+    return 'Hey '+n+', '+parts.join('. Also, ')+'. Keep doing great things.'; };
   const card = r => '<div class="ac-card ac-'+st(r)+'"><div class="ac-top"><span class="ac-dot"></span><b>'+esc(r.name.replace(/\b\w/g, c => c.toUpperCase()))+'</b></div>'+
     '<div class="ac-row"><span>Opened</span><em>'+esc(nice(r.opened))+'</em></div>'+
     '<div class="ac-row"><span>Last log</span><em>'+(r.last ? esc(ago(r.last)) : 'never')+'</em></div>'+
@@ -493,9 +507,11 @@ function renderAct(){
     '<div class="stats"><div class="stat"><b>'+openedToday+'</b><span>opened the app today</span></div><div class="stat"><b style="color:var(--green)">'+loggedT+'</b><span>logged today</span></div><div class="stat"><b>'+loggedY+'</b><span>logged yesterday</span></div><div class="stat"><b style="color:var(--red)">'+late.length+'</b><span>no logs in 4+ days</span></div></div>'+
     (fl.length ? '<section class="ac-sec"><h3 class="ac-h red">Tight / Pain this week</h3>'+fl.map(r => r.feel.map(x => '<div class="ac-alert"><b>'+esc(r.name)+'</b> <span class="ac-tag">'+esc(x.f)+'</span> <span class="muted">'+esc(x.d)+(x.w ? ' · '+esc(x.w) : '')+'</span>'+(x.n ? '<p>'+esc(x.n)+'</p>' : '')+'</div>').join('')).join('')+'</section>' : '')+
     (prs.length ? '<section class="ac-sec"><h3 class="ac-h gold">New PRs this week</h3><div class="ac-chips">'+prs.map(r => r.prs.map(x => '<span class="ac-chip"><b>'+first(r.name)+'</b> '+esc(x)+'</span>').join('')).join('')+'</div></section>' : '')+
-    (late.length ? '<section class="ac-sec"><h3 class="ac-h red">Needs a nudge</h3><div class="ac-chips">'+late.map(r => '<span class="ac-chip bad"><b>'+first(r.name)+'</b> '+(r.last ? 'last log '+esc(ago(r.last)) : 'never logged')+'</span>').join('')+'</div></section>' : '')+
+    (NUD.length ? '<section class="ac-sec"><h3 class="ac-h red">Needs a nudge</h3><p class="muted">Who isn\'t doing what they\'re supposed to. Tap Nudge to send them a message in their app chat (you can edit it first).</p><div class="ac-nud">'+NUD.map((x, i) => '<div class="ac-nrow"><div><b>'+esc(x.r.name.replace(/\b\w/g, c => c.toUpperCase()))+'</b><div class="muted" style="font-size:13px">'+esc(x.why.join(' · '))+'</div></div><button class="btn sm" type="button" data-nudge="'+i+'">'+(ACT.sent[x.r.id] ? 'Sent' : 'Nudge')+'</button></div>').join('')+'</div></section>' : '')+
     '<section class="ac-sec"><h3 class="ac-h">Everyone</h3><p class="muted ac-key"><span class="ac-dot ok"></span> logged today or yesterday <span class="ac-dot warn"></span> 2-3 days <span class="ac-dot bad"></span> 4+ days · boxes = logs per day, last 7 days</p><div class="ac-grid">'+(ACT.busy && !R.length ? '<p class="muted">Loading…</p>' : R.map(card).join(''))+'</div></section>';
   $('#actRe').onclick = () => { if(!ACT.busy) loadAct(); };
+  document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = async () => { const x = NUD[+b.dataset.nudge]; const t = prompt('Message to '+x.r.name+' (edit it if you want):', nudgeMsg(x)); if(!t || !t.trim()) return;
+    b.disabled = true; try{ await sendDm(x.r.id, t.trim()); ACT.sent[x.r.id] = 1; b.textContent = 'Sent'; toast('Sent'); }catch(e){ b.disabled = false; alert('Couldn\'t send. Try again.'); } });
 }
 /* ---------- athlete days (Coach Reef only): each athlete's day exactly as written for them ---------- */
 const AD = { date: null, who: 'all', cache: {}, busy: false, parts: {} };
@@ -989,6 +1005,7 @@ function renderCh(){
 
 /* ---------- price sheet ---------- */
 const FLYERS = [
+  { id:'pricesheet', name:'BODYBOX Price Sheet (everything)', png:'price-sheet.png', pdf:'price-sheet.pdf', dl:'BODYBOX-Price-Sheet', desc:'The updated full price sheet (Dec 2): app programs, $69 bundle, Remote Coaching $129, 4-week programs, Personal Training With Reef, the Coaching Team (1-hour sessions) and how to sign up.' },
   { id:'programs', name:'BODYBOX Programs flyer', png:'bodybox-prices.png', pdf:'bodybox-prices.pdf', dl:'BODYBOX-Programs-Flyer', desc:'The programs and app prices: $35 a program, $69 for all 3, Garage Box $25, S.H.I.I.T $35 for 4 weeks, Rebuilt member prices, 7 days free.' },
   { id:'yoga', name:'Yoga & Toning flyer', png:'yoga-toning-prices.png', pdf:'yoga-toning-prices.pdf', dl:'Yoga-Toning-Flyer', desc:'Yoga & Toning classes at Rebuilt with Lead Coach Monalisa: unlimited $129, 8 a month $99, 4 a month $59, drop-in $20 ($10 members), Rebuilt Unlimited + Yoga & Toning $240, $40 member add-on, first month $59.' },
   { id:'shiit', name:'S.H.I.I.T flyer', png:'shiit-prices.png', pdf:'shiit-prices.pdf', dl:'SHIIT-Flyer', desc:'S.H.I.I.T classes at Rebuilt with Lead Coach Dennis: unlimited $99, 8 a month $79, 4 a month $49, drop-in $25, All-Access $249, first class free.' },
