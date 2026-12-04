@@ -393,7 +393,7 @@ async function readFullContent(name){ const s = await getDoc(doc(fs, 'content', 
 /* ---- Dec 4: content cache. The program file is big (3 MB), so each phone keeps a copy in IndexedDB and
    only downloads it again when content/<name> has a new updateTime (checked with a tiny field-mask read). ---- */
 const bbIDB = { p: null,
-  open(){ return this.p || (this.p = new Promise((res, rej) => { try{ const r = indexedDB.open('bb-cache', 1); r.onupgradeneeded = () => r.result.createObjectStore('c'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }catch(e){ rej(e); } })); },
+  open(){ return this.p || (this.p = new Promise((res, rej) => { try{ const r = indexedDB.open('bb-content', 2); r.onupgradeneeded = () => { if(!r.result.objectStoreNames.contains('c')) r.result.createObjectStore('c'); }; r.onsuccess = () => { const db = r.result; if(db.objectStoreNames.contains('c')) res(db); else { db.close(); this.p = null; rej(new Error('no store')); } }; r.onerror = () => rej(r.error); }catch(e){ rej(e); } })); },
   async get(k){ const db = await this.open(); return new Promise(res => { try{ const q = db.transaction('c').objectStore('c').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }catch(e){ res(null); } }); },
   async put(k, v){ const db = await this.open(); return new Promise(res => { try{ const tx = db.transaction('c', 'readwrite'); tx.objectStore('c').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => res(); }catch(e){ res(); } }); } };
 async function bbContentStamp(name){
