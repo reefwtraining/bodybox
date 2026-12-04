@@ -388,8 +388,27 @@ const TRACKS = [['class','RT Movement','VXW86K','rt'],['comp','Athlete Comp','WG
 const CAL = { track: 'class', mon: null, mem: null, loading: false, err: '', notes: {} };
 const mondayOf = ds => { const [y,m,d] = ds.split('-').map(Number), t = new Date(y, m-1, d); t.setDate(t.getDate() - ((t.getDay()+6)%7)); return ymd(t); };
 const b64d = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
-async function readContent(name){ const s = await getDoc(doc(fs, 'content', name)); if(!s.exists()) return null; const d = s.data(); if(!d.parts) return d.json;
+async function readFullContent(name){ const s = await getDoc(doc(fs, 'content', name)); if(!s.exists()) return null; const d = s.data(); if(!d.parts) return d.json;
   const ps = await Promise.all(Array.from({ length: d.parts }, (_, i) => getDoc(doc(fs, 'content', name + '_' + (i+1))))); return (d.json||'') + ps.map(x => x.exists() ? (x.data().json || '') : '').join(''); }
+/* ---- Dec 4: content cache. The program file is big (3 MB), so each phone keeps a copy in IndexedDB and
+   only downloads it again when content/<name> has a new updateTime (checked with a tiny field-mask read). ---- */
+const bbIDB = { p: null,
+  open(){ return this.p || (this.p = new Promise((res, rej) => { try{ const r = indexedDB.open('bb-cache', 1); r.onupgradeneeded = () => r.result.createObjectStore('c'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }catch(e){ rej(e); } })); },
+  async get(k){ const db = await this.open(); return new Promise(res => { try{ const q = db.transaction('c').objectStore('c').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }catch(e){ res(null); } }); },
+  async put(k, v){ const db = await this.open(); return new Promise(res => { try{ const tx = db.transaction('c', 'readwrite'); tx.objectStore('c').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => res(); }catch(e){ res(); } }); } };
+async function bbContentStamp(name){
+  const tk = await auth.currentUser.getIdToken();
+  const r = await fetch('https://firestore.googleapis.com/v1/projects/teambodybox-app/databases/(default)/documents/content/' + name + '?mask.fieldPaths=parts', { headers: { Authorization: 'Bearer ' + tk } });
+  if(!r.ok) return null; const j = await r.json(); return j.updateTime || null;
+}
+async function bbCachedContent(name, readFull){
+  let stamp = null; try{ stamp = await bbContentStamp(name); }catch(e){}
+  if(stamp){ try{ const c = await bbIDB.get('content:' + name); if(c && c.stamp === stamp && typeof c.json === 'string' && c.json.length) return c.json; }catch(e){} }
+  const json = await readFull(name);
+  if(json && stamp){ try{ JSON.parse(json); bbIDB.put('content:' + name, { stamp, json }).catch(() => {}); }catch(e){} }
+  return json;
+}
+const readContent = name => bbCachedContent(name, readFullContent);
 async function loadProgramming(){
   CAL.loading = true; CAL.err = '';
   try{

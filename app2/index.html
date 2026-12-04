@@ -6018,6 +6018,25 @@ async function openChSetup(){
   box.querySelectorAll('[data-cdel]').forEach(b => b.onclick = async () => { if(!confirm('Remove this challenge for both athletes?')) return; b.disabled = true; try{ await deleteDoc(doc(fs, 'challenges', b.dataset.cdel)); openChSetup(); }catch(e){ b.textContent = 'Failed'; } });
 }
 
+/* ---- Dec 4: content cache. The program file is big (3 MB), so each phone keeps a copy in IndexedDB and
+   only downloads it again when content/<name> has a new updateTime (checked with a tiny field-mask read). ---- */
+const bbIDB = { p: null,
+  open(){ return this.p || (this.p = new Promise((res, rej) => { try{ const r = indexedDB.open('bb-cache', 1); r.onupgradeneeded = () => r.result.createObjectStore('c'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }catch(e){ rej(e); } })); },
+  async get(k){ const db = await this.open(); return new Promise(res => { try{ const q = db.transaction('c').objectStore('c').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }catch(e){ res(null); } }); },
+  async put(k, v){ const db = await this.open(); return new Promise(res => { try{ const tx = db.transaction('c', 'readwrite'); tx.objectStore('c').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => res(); }catch(e){ res(); } }); } };
+async function bbContentStamp(name){
+  const tk = await auth.currentUser.getIdToken();
+  const r = await fetch('https://firestore.googleapis.com/v1/projects/teambodybox-app/databases/(default)/documents/content/' + name + '?mask.fieldPaths=parts', { headers: { Authorization: 'Bearer ' + tk } });
+  if(!r.ok) return null; const j = await r.json(); return j.updateTime || null;
+}
+async function bbCachedContent(name, readFull){
+  let stamp = null; try{ stamp = await bbContentStamp(name); }catch(e){}
+  if(stamp){ try{ const c = await bbIDB.get('content:' + name); if(c && c.stamp === stamp && typeof c.json === 'string' && c.json.length) return c.json; }catch(e){} }
+  const json = await readFull(name);
+  if(json && stamp){ try{ JSON.parse(json); bbIDB.put('content:' + name, { stamp, json }).catch(() => {}); }catch(e){} }
+  return json;
+}
+
 async function start(u, coach){
   if(started) return; started = true;
   window.__bbNoIntake = !!coach; // Nov 26: coaches skip the athlete questionnaire
@@ -6025,7 +6044,8 @@ async function start(u, coach){
   let data = null, lb = null;
   try{
     // big content is split: content/<name> holds part 1 and 'parts' = how many extra docs (content/<name>_1, _2, ...)
-    const readContent = async name => { const s = await getDoc(doc(fs, 'content', name)); if(!s.exists()) return null; const d = s.data(); if(!d.parts) return d.json; const ps = await Promise.all(Array.from({ length: d.parts }, (_, i) => getDoc(doc(fs, 'content', name + '_' + (i + 1))))); return (d.json || '') + ps.map(x => x.exists() ? (x.data().json || '') : '').join(''); };
+    const readFull = async name => { const s = await getDoc(doc(fs, 'content', name)); if(!s.exists()) return null; const d = s.data(); if(!d.parts) return d.json; const ps = await Promise.all(Array.from({ length: d.parts }, (_, i) => getDoc(doc(fs, 'content', name + '_' + (i + 1))))); return (d.json || '') + ps.map(x => x.exists() ? (x.data().json || '') : '').join(''); };
+    const readContent = name => bbCachedContent(name, readFull); /* Dec 4: phone keeps a copy, re-downloads only when it changed */
     [data, lb] = await Promise.all([readContent('data'), readContent('lb')]);
   }catch(e){}
   if(!data || !lb){
