@@ -1082,13 +1082,29 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
      Order matters: specific names come before the general ones. y:null = known movement, no good video yet. */
   const TBB = 'Team BodyBox', REEF = '@reeftraining';
   const MOVES = [
+    [/single[- ]leg (?:barbell |DB |db )?(?:RDLs?|romanian deadlifts?)/i, 'Single-leg RDL', 'm7BspxNqNg4', TBB],
+    [/(?:double |dbl )?(?:DB|dumbbell)s? (?:romanian deadlifts?|RDLs?)/i, 'DB Romanian deadlift', '6V5ZS5zLiOI', TBB],
+    [/double (?:KB|kettlebell) front squats?|front rack (?:dbl|double) KB squats?/i, 'Double KB front squat', 'Gk7VO4syzhI', REEF],
+    [/jumping lunges?|split[- ]squat jumps?/i, 'Jumping lunges', 'Qd447keVIdc', REEF],
+    [/strict (?:chest[- ]to[- ]bar|C2B|pull[- ]?ups?)/i, 'Strict pull-up', 'CIvYQwIFsTU', REEF],
+    [/bar muscle[- ]?ups?/i, 'Bar muscle-up', 'aatyxoFuuto', REEF],
+    [/(?:decline|feet[- ]elevated) push[- ]?ups?/i, 'Decline push-up', 'HMCS2OKg8VM', REEF],
+    [/snatch balances?/i, 'Snatch balance', 'aTmjWmDNBQw', REEF],
+    [/sandbag (?:ground|clean)s? to shoulder|sandbag G2S/i, 'Sandbag ground to shoulder', 'esDMDxB531k', REEF],
+    [/reverse sled drags?/i, 'Reverse sled drag', '69GRDffqbS4', REEF],
+    [/sled push(?:es)?/i, 'Sled push', 'K-aLA6jzVrk', REEF],
+    [/shuttle (?:sprints?|runs?)/i, 'Shuttle run', 'IkwIbNT9vCk', TBB],
+    [/russian twists?/i, 'Russian twist', '_bMLHbv1Nos', REEF],
+    [/banded hamstring curls?/i, 'Banded hamstring curl', '01k7aIxRj5U', REEF],
+    [/bike ?ergs?|C2 bike/i, 'Bike erg', '2kIOJKPXoGg', TBB],
+    [/ski ?ergs?|\bski\b(?! hops?)/i, 'Ski erg', 'MRQLlaIbpg4', REEF],
     [/backpack thrusters?/i, 'Backpack thruster', null, TBB],
     [/backpack (?:front )?squats?|backpack hugged/i, 'Backpack front squat', null, TBB],
     [/backpack (?:bent-over |pendlay |single-arm )?rows?/i, 'Backpack row', null, TBB],
     [/backpack swings?/i, 'Backpack swing', null, TBB],
     [/backpack good mornings?/i, 'Backpack good morning', null, TBB],
     [/burpee (?:DB|backpack) jump-overs?/i, 'Burpee jump-over (DB or backpack)', null, TBB],
-    [/rear-foot elevated split squats?|\bRFE split squats?/i, 'Rear-foot elevated split squat', null, TBB],
+    [/rear-foot elevated split squats?|\bRFE split squats?|\bRFESS\b|bulgarian split squats?/i, 'Rear-foot elevated split squat', 'CKxfogBIzP0', REEF],
     [/double DB front squats?/i, 'Double DB front squat', null, TBB],
     [/pike push-?ups?/i, 'Pike push-up', null, TBB],
     [/table rows?/i, 'Table row', null, TBB],
@@ -1112,7 +1128,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     [/(?:bodyweight|air) thrusters?/i, 'Bodyweight thruster', 'CiPPPiYmj-Q', TBB],
     [/thrusters?/i, 'Thruster', '6m38EIEIXIA', TBB],
     [/goblet box squats?/i, 'Goblet box squat', null, TBB],
-    [/bear hug (?:sandbag )?carr(?:y|ies)|sandbag bear hug carr(?:y|ies)/i, 'Bear hug sandbag carry', null, TBB],
+    [/bear hug (?:sandbag )?carr(?:y|ies)|sandbag (?:bear hug )?carr(?:y|ies)/i, 'Bear hug sandbag carry', 'zsOgIhAvRZ4', TBB],
     [/(?:KB |kettlebell )goblet squats?/i, 'KB goblet squat', 'AN5sPhqLCsI', TBB],
     [/(?:goblet )?(?:reverse|step[- ]back) lunges?/i, 'Step-back lunge', '8pGW_TJGaCk', REEF],
     [/goblet lunges?/i, 'Lunges', 'CB8GsUU2HF0', TBB],
@@ -1137,7 +1153,8 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     [/bar[- ]facing burpees?/i, 'Bar-facing burpee', 'l8V4nnI3R4U', TBB],
     [/line[- ]facing burpees?/i, 'Line-facing burpee', 'vewckvPtB9I', TBB],
     [/burpees?/i, 'Burpees', 'Su5u1rn4ESI', TBB],
-    [/(?:seated |depth drop to )box jumps?/i, null],
+    [/seated (?:weighted |DB )?box jumps?/i, 'Seated box jump', 'sg3_uW-s63s', TBB],
+    [/depth drop to box jumps?/i, null],
     [/box jumps?(?![- ]?overs?)/i, 'Box jump', 'R1jAUlusRqM', TBB],
     [/broad jumps?/i, 'Broad jumps', 'v_xO4trv118', TBB],
     [/hand[- ]release push[- ]?ups?/i, 'Hand-release push-ups', 'Rwm38otHMco', TBB],
@@ -1156,7 +1173,8 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     [/planks?(?: hold)?/i, null],
     [/box step[- ]?ups?/i, 'Box step-up', 'hKeOU5mgD-w', REEF],
     [/(?:alternating )?lunges?/i, 'Lunges', 'CB8GsUU2HF0', TBB],
-    [/(?:air )?squats?/i, 'Air squat', 'y0K_Pw_ZB2s', TBB]
+    [/(?:air )?squats?/i, 'Air squat', 'y0K_Pw_ZB2s', TBB],
+    [/(?<!(?:ring|pendlay|seal|renegade|gorilla|bent-over|DB|dumbbell|KB|cable|chest-supported|arm|landmine|upright|banded|band|TRX|table|backpack|inverted|barbell)\s)\brow(?:ing|er)?\b(?!s)/i, 'Row', 'xVCRYAzrtEo', REEF]
   ];
   function movesIn(lines){
     const seen = new Set(), out = [];
