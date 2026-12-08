@@ -1082,8 +1082,15 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
      Order matters: specific names come before the general ones. y:null = known movement, no good video yet. */
   const TBB = 'Team BodyBox', REEF = '@reeftraining';
   const MOVES = [
+    [/(?:double |dbl |alt(?:ernating)? )?(?:DB|dumbbell)s? (?:hang )?clean (?:&|and) jerks?/i, 'DB clean & jerk', 'D-eb2uw2E6g', TBB],
+    [/(?:double |dbl )(?:DB|dumbbell)s? push press(?:es)?|(?:DB|dumbbell) push press(?:es)?(?=[^\n]*2x)/i, 'Double DB push press', '1Q-By5BbxU0', TBB],
+    [/(?:dbl|double) (?:DB|dumbbell)s?\s+(?:\d+"?\s+)?box step[- ]?overs?|(?:DB|dumbbell) box step[- ]?overs?(?=[^\n]*2x)/i, 'Double DB box step-over', 'yt6Uh6-g7Hc', TBB],
+    [/(?:single )?(?:DB|dumbbell) box step[- ]?overs?/i, 'Single DB box step-over', 'RlMYeesoOnQ', TBB],
+    [/snatch[- ]grip (?:RDLs?|romanian deadlifts?|deadlifts?)/i, null],
+    [/american (?:KB|kettlebell) swings?/i, 'American KB swing', '4T-Jn9u7uZM', TBB],
     [/single[- ]leg (?:barbell |DB |db )?(?:RDLs?|romanian deadlifts?)/i, 'Single-leg RDL', 'm7BspxNqNg4', TBB],
     [/(?:double |dbl )?(?:DB|dumbbell)s? (?:romanian deadlifts?|RDLs?)/i, 'DB Romanian deadlift', '6V5ZS5zLiOI', TBB],
+    [/romanian deadlifts?|\bRDLs?\b/i, 'Romanian deadlift', 'XG-k24Rjcj4', TBB],
     [/double (?:KB|kettlebell) front squats?|front rack (?:dbl|double) KB squats?/i, 'Double KB front squat', 'Gk7VO4syzhI', REEF],
     [/jumping lunges?|split[- ]squat jumps?/i, 'Jumping lunges', 'Qd447keVIdc', REEF],
     [/strict (?:chest[- ]to[- ]bar|C2B|pull[- ]?ups?)/i, 'Strict pull-up', 'CIvYQwIFsTU', REEF],
@@ -1105,7 +1112,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     [/backpack good mornings?/i, 'Backpack good morning', null, TBB],
     [/burpee (?:DB|backpack) jump-overs?/i, 'Burpee jump-over (DB or backpack)', null, TBB],
     [/rear-foot elevated split squats?|\bRFE split squats?|\bRFESS\b|bulgarian split squats?/i, 'Rear-foot elevated split squat', 'CKxfogBIzP0', REEF],
-    [/double DB front squats?/i, 'Double DB front squat', null, TBB],
+    [/(?:double |dbl )?(?:DB|dumbbell)s? front squats?/i, 'Double DB front squat', 'uzqNIgnqDNg', TBB],
     [/pike push-?ups?/i, 'Pike push-up', null, TBB],
     [/table rows?/i, 'Table row', null, TBB],
     [/superman pulls?/i, 'Superman pull', null, TBB],
@@ -1116,7 +1123,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     [/(?:alternating )?(?:DB|dumbbell)s? snatch(?:es)?/i, 'Alt DB snatch', 'f-AfGhKmeFA', TBB],
     [/overhead squats?|\bOHS\b/i, 'Overhead squat', 'kDn2_2uh_Vk', TBB],
     [/(?:squat )?snatch(?:es)?/i, 'Snatch', 'ksv_sfVuOP4', TBB],
-    [/clean pulls?/i, null],
+    [/clean pulls?/i, 'Clean pull', 'PdzqswM7jYs', TBB],
     [/hang squat cleans?/i, 'Hang squat clean', 'BJTtaeJy3y4', REEF],
     [/hang (?:power )?cleans?/i, 'Hang clean', 'WhQjtw8x5a4', REEF],
     [/squat cleans?/i, 'Squat clean', 'bo3LFupX-AI', TBB],
