@@ -1082,6 +1082,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
      Order matters: specific names come before the general ones. y:null = known movement, no good video yet. */
   const TBB = 'Team BodyBox', REEF = '@reeftraining';
   const MOVES = [
+    [/(?<!(?:DB|dumbbell|KB|kettlebell|single[- ]arm|half[- ]kneeling|landmine)\s)strict press(?:es)?/i, 'Strict press', 'h8colfcFC3Q', TBB],
     [/single[- ]arm (?:DB|DB\/KB|KB|dumbbell)s? push press(?:es)?|single (?:DB|dumbbell) push press(?:es)?/i, 'Single arm DB push press', 'FHdCMVKmtHw', TBB],
     [/single[- ]arm (?:DB|DB\/KB|KB|dumbbell)s? thrusters?|single (?:DB|dumbbell) thrusters?/i, 'Single arm DB thruster', 'emQg-sSKOB4', TBB],
     [/(?:double |dbl )?(?:DB|dumbbell)s? thrusters?/i, 'Double DB thruster', '0i-ZCPePyk4', TBB],
@@ -1149,7 +1150,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     [/goblet squats?/i, 'Goblet squat', 'SP2D2rwNaGQ', TBB],
     [/front squats?/i, 'Front squat', 'uMK_TViMhSo', TBB],
     [/(?:cluster )?back squats?/i, 'Back squat', 'YwvopNA0O-g', REEF],
-    [/sumo deadlifts?/i, null],
+    [/sumo deadlifts?/i, 'Sumo deadlift', 'LHf72Quvq3c', TBB],
     [/deadlifts?(?! sets?)/i, 'Deadlift', 'LBMziNIPbw0', TBB],
     [/squat jumps?|jump squats?/i, 'Squat jumps', 'sYzReaHSA2c', TBB],
     [/pendlay rows?/i, null],
