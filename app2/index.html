@@ -1082,10 +1082,17 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
      Order matters: specific names come before the general ones. y:null = known movement, no good video yet. */
   const TBB = 'Team BodyBox', REEF = '@reeftraining';
   const MOVES = [
+    [/single[- ]arm (?:DB|DB\/KB|KB|dumbbell)s? push press(?:es)?|single (?:DB|dumbbell) push press(?:es)?/i, 'Single arm DB push press', 'FHdCMVKmtHw', TBB],
+    [/single[- ]arm (?:DB|DB\/KB|KB|dumbbell)s? thrusters?|single (?:DB|dumbbell) thrusters?/i, 'Single arm DB thruster', 'emQg-sSKOB4', TBB],
+    [/(?:double |dbl )?(?:DB|dumbbell)s? thrusters?/i, 'Double DB thruster', '0i-ZCPePyk4', TBB],
+    [/(?:DB|dumbbell)s? front[- ]rack (?:walking )?lunges?|front[- ]rack (?:DB |dumbbell )?walking lunges?/i, 'DB front rack walking lunge', 'QTdXVGgF8Qw', TBB],
+    [/(?:DB|dumbbell)s? (?:farmer(?:'s)? (?:hold )?)?walking lunges?|farmer(?:'s)? (?:hold )?walking lunges?/i, 'DB walking lunge (farmer hold)', 'MSdHDxoz_JI', TBB],
+    [/russian (?:KB|kettlebell) swings?/i, 'Russian KB swing', 'RMD49EJD69c', TBB],
     [/(?:double |dbl |alt(?:ernating)? )?(?:DB|dumbbell)s? (?:hang )?clean (?:&|and) jerks?/i, 'DB clean & jerk', 'D-eb2uw2E6g', TBB],
     [/(?:double |dbl )(?:DB|dumbbell)s? push press(?:es)?|(?:DB|dumbbell) push press(?:es)?(?=[^\n]*2x)/i, 'Double DB push press', '1Q-By5BbxU0', TBB],
     [/(?:dbl|double) (?:DB|dumbbell)s?\s+(?:\d+"?\s+)?box step[- ]?overs?|(?:DB|dumbbell) box step[- ]?overs?(?=[^\n]*2x)/i, 'Double DB box step-over', 'yt6Uh6-g7Hc', TBB],
     [/(?:single )?(?:DB|dumbbell) box step[- ]?overs?/i, 'Single DB box step-over', 'RlMYeesoOnQ', TBB],
+    [/(?:DB|dumbbell)s? push press(?:es)?/i, 'Double DB push press', '1Q-By5BbxU0', TBB],
     [/snatch[- ]grip (?:RDLs?|romanian deadlifts?|deadlifts?)/i, null],
     [/american (?:KB|kettlebell) swings?/i, 'American KB swing', '4T-Jn9u7uZM', TBB],
     [/single[- ]leg (?:barbell |DB |db )?(?:RDLs?|romanian deadlifts?)/i, 'Single-leg RDL', 'm7BspxNqNg4', TBB],
@@ -1119,7 +1126,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     [/clean\s*(?:&|and)\s*jerks?/i, 'Clean & Jerk', 'cOBi9oJeia8', TBB],
     [/hang (?:squat )?snatch(?:es)?/i, 'Snatch', 'ksv_sfVuOP4', TBB],
     [/(?:hang )?power snatch(?:es)?/i, 'Hang power snatch', 'JPWsRnTBKns', TBB],
-    [/(?:KB|kettlebell)s? snatch(?:es)?/i, null],
+    [/(?:KB|kettlebell)s? snatch(?:es)?/i, 'KB snatch', 'am-2LL-P5z8', TBB],
     [/(?:alternating )?(?:DB|dumbbell)s? snatch(?:es)?/i, 'Alt DB snatch', 'f-AfGhKmeFA', TBB],
     [/overhead squats?|\bOHS\b/i, 'Overhead squat', 'kDn2_2uh_Vk', TBB],
     [/(?:squat )?snatch(?:es)?/i, 'Snatch', 'ksv_sfVuOP4', TBB],
