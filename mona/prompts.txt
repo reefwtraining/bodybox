@@ -1,6 +1,7 @@
 Gemini video prompts (Portrait 9:16, Create video). GTA prompts start "Animate this exact image, same illustrated style"; 3D prompts start "Animate this exact image, same 3D animated style".
 
 DONE: MONA_GTA1 -> MONA_GTA1_Gemini.mp4 (10 s; walks in, holds tape up, ends close-up)
+DONE: MONA_GTA2 -> MONA_GTA2_Gemini.mp4 (made 1:20 AM Dec 11). GTA3 and 3D1 hit full capacity at 1:25-1:30 AM Dec 11.
 
 GTA2 (MONA_GTA2.png): Animate this exact image, same illustrated style, one continuous shot, no cuts. Mona smiles and pushes the black and red B cassette tape all the way into the silver boombox, snaps the tape door shut with a click, then presses the PLAY button with her finger. The tape reels start spinning in the window and the speaker cones pulse gently. Her curly hair and hoop earring sway. Behind her the class settles onto their mats, string lights twinkle, palm trees sway in the sunset. Keep her face exactly the same. No text.
 
