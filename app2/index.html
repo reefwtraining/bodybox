@@ -2609,7 +2609,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     if(lbPer === 'all' || !date) return lbPer === 'all';
     const t = new Date(todayStr()+'T12:00:00');
     if(lbPer === 'month') return date.slice(0,7) === todayStr().slice(0,7);
-    // weekly board: Thursday through Wednesday, updated every Wednesday at 8 PM (Reef, Nov 14)
+    // weekly board: Thursday through Wednesday, updated every Wednesday at 10 PM (Reef, Nov 14; moved to 10 PM Dec 11)
     const now = new Date(), wed = new Date(now); wed.setHours(20,0,0,0); wed.setDate(now.getDate() - ((now.getDay() - 3 + 7) % 7)); if(wed > now) wed.setDate(wed.getDate() - 7);
     const thu = new Date(wed); thu.setDate(wed.getDate() - 6);
     const f = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -2663,7 +2663,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     if(lbOpenEv && evById(lbOpenEv)) return renderBoardEvent(v, evById(lbOpenEv));
     const { rows, evs } = standings(lbDiv, lbSex);
     let h = '<div class="head"><span class="sched">'+perLabel()+' · '+(LB.updated?'updated '+niceDate(LB.updated):'starting soon')+'</span><h1>Leaderboard</h1></div>';
-    h += '<p class="how">Workouts score points: 1st = 10, 2nd = 9, down by 1 (finishing is always worth at least 1). Like the Open, doing a workout in a harder division puts you above everyone who did it easier, plus 1 bonus point; doing it easier puts you below everyone who did your division. Bonus points: +2 for a workout video, +1 for a lift video, +3 for a lift PR, +2 for logging your full week. Lifts show their top weights but do not score. Highest total wins. The board updates every Wednesday at 8 PM with the week\'s scores (Thursday to Wednesday).</p>';
+    h += '<p class="how">Workouts score points: 1st = 10, 2nd = 9, down by 1 (finishing is always worth at least 1). Like the Open, doing a workout in a harder division puts you above everyone who did it easier, plus 1 bonus point; doing it easier puts you below everyone who did your division. Bonus points: +2 for a workout video, +1 for a lift video, +3 for a lift PR, +2 for logging your full week. Lifts show their top weights but do not score. Highest total wins. The board updates every Wednesday at 10 PM with the week\'s scores (Thursday to Wednesday).</p>';
     h += '<div class="divs" role="group" aria-label="Time period">'+[['week','Week'],['month','Month'],['all','All time']].map(([k,l]) => '<button class="prog" type="button" data-lbper="'+k+'" aria-pressed="'+(k===lbPer)+'">'+l+'</button>').join('')+'</div>';
     h += '<div class="divs" role="group" aria-label="Division">'+['All'].concat(LB.divs).map(d => '<button class="prog" type="button" data-lbdiv="'+esc(d)+'" aria-pressed="'+(d===lbDiv)+'">'+(d==='All'?'All divisions':esc(d))+'</button>').join('')+'</div>' + sexPills();
     if(canEditLB && lbSex !== 'all' && LB.athletes.some(a => !a.sex)) h += '<p class="how" style="margin-top:-6px">Coach tip: athletes without Men or Women set on their profile only show under All.</p>';
