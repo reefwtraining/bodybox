@@ -3562,6 +3562,17 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
   function resSlots(pt){
     const L = (pt.lines||[]).map(String), hdr = L.find(l => /^!/.test(l)) || '', top = (pt.tag||'')+' '+hdr, t = top+' '+L.slice(0,3).join(' ');
     const ok = n => n >= 2 && n <= 12;
+    // Dec 15 (Reef): station workouts get one box per station per round, named for the station, cals or rounds + reps
+    const st = []; L.forEach((l, i) => { const sm = l.match(/^\s*S(\d{1,2})\s*·\s*(.*)$/); if(sm) st.push({ i, k: sm[1], rest: sm[2].trim() }); });
+    if(st.length >= 2){
+      const rm = L.join(' ').match(/(\d)\s*rounds?\s*through/i), rounds = rm ? Math.min(+rm[1], 4) : 1, labs = [], phs = [];
+      const info = st.map((x, j) => { const end = j+1 < st.length ? st[j+1].i : L.length, body = L.slice(x.i+1, end).filter(l => l.trim() && !/^!/.test(l) && !/^score/i.test(l));
+        const first = (/amrap/i.test(x.rest) || !x.rest ? body[0] : x.rest) || ''; const cal = /\bcal/i.test(body.join(' ')+' '+x.rest) && !/amrap/i.test(x.rest);
+        const nm = first.replace(/\(.*?\)/g,'').replace(/^\s*(max\s*)?(cals?|calories?)?\s*/i,'').replace(/^\s*\d+(\/\d+)?\s*(cal\w*)?\s*/i,'').replace(/^max\s*(cals?)?\s*/i,'').trim().split(/\s+/).slice(0,3).join(' ');
+        return { k: x.k, nm: nm || 'Station', ph: cal ? 'Cals' : 'Rounds + reps' }; });
+      for(let r = 1; r <= rounds; r++) info.forEach(x => { labs.push((rounds > 1 ? 'R'+r+' ' : '')+'S'+x.k+' '+x.nm); phs.push(x.ph); });
+      if(labs.length >= 2 && labs.length <= 40) return { n: labs.length, lab: 'Station', labs, phs };
+    }
     let m = t.match(/(\d{1,2})\s*[x×]\s*(?:\d{1,2}(?::\d\d)?\s*(?:min|minutes|sec|seconds)\b|:\d\d|\d{1,2}:\d\d|\d{2,4}\s*m\b|\d{1,2}\s*(?:cal|calories)\b)/i) || t.match(/every\s*:?\d{1,2}(?::\d\d)?\s*(?:min(?:utes)?)?\s*(?:x|for)\s*(\d{1,2})\b/i) || t.match(/(\d{1,2})\s*intervals?\b/i);
     if(m && ok(+m[1])) return { n: +m[1], lab: 'Interval' };
     m = hdr.match(/^!?\s*(\d{1,2})\s*(rounds?|sets?)\s*(?:x|×|of)\b/i); // '3 Rounds x EMOM 6', '3 Sets of 4 Min AMRAP' = one box per round/set
@@ -3588,7 +3599,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     }
     const src = partSrc(pt, date), r = (A.personal||[]).filter(x => x && x.src === src).slice(-1)[0];
     const title = pt.tag || (entry && entry.title) || 'Workout';
-    const sl = resSlots(pt), sa = sl ? ' data-pslots="'+sl.n+'" data-plab="'+sl.lab+'"' : '';
+    const sl = resSlots(pt), sa = sl ? ' data-pslots="'+sl.n+'" data-plab="'+sl.lab+'"'+(sl.labs ? ' data-plabs="'+esc(JSON.stringify({ l: sl.labs, p: sl.phs }))+'"' : '') : '';
     if(r) return '<div class="logbar"><span>Logged: <b>'+esc(r.s||'Done')+'</b>'+(r.feel?' · felt '+esc(r.feel):'')+'</span><button class="linkbtn" type="button" data-pres="'+esc(src)+'" data-ptitle="'+esc(title)+'" data-pdate="'+esc(date)+'"'+sa+'>Edit score</button></div>';
     return '<div class="logbar"><span>Log your result and the weights you used</span><button class="btn solid" type="button" data-pres="'+esc(src)+'" data-ptitle="'+esc(title)+'" data-pdate="'+esc(date)+'"'+sa+' style="padding:7px 12px">Log my result</button></div>';
   }
@@ -3627,7 +3638,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     const cc = $('codeCancel'); if(cc) cc.onclick = () => { memAdding = false; memMsg = ''; render(); };
     v.querySelectorAll('[data-mday]').forEach(b => b.onclick = () => { memDay = b.dataset.mday; render(); });
     v.querySelectorAll('[data-psets]').forEach(b => b.onclick = () => openSets(b.dataset.psets));
-    v.querySelectorAll('[data-pres]').forEach(b => b.onclick = () => { const sec = b.closest('.part'); const what = sec ? [...sec.querySelectorAll('.rx li')].map(li => li.textContent.trim()).join('\n') : ''; openPersonal({ title: b.dataset.ptitle, date: b.dataset.pdate, src: b.dataset.pres, what, slots: +b.dataset.pslots || 0, lab: b.dataset.plab || '' }); });
+    v.querySelectorAll('[data-pres]').forEach(b => b.onclick = () => { const sec = b.closest('.part'); const what = sec ? [...sec.querySelectorAll('.rx li')].map(li => li.textContent.trim()).join('\n') : ''; openPersonal({ title: b.dataset.ptitle, date: b.dataset.pdate, src: b.dataset.pres, what, slots: +b.dataset.pslots || 0, lab: b.dataset.plab || '', labs: (() => { try { return b.dataset.plabs ? JSON.parse(b.dataset.plabs) : null; } catch(e){ return null; } })() }); });
     wireReady(); wireCal();
     wireViewAs(); const vo = $('viewAsOff'); if(vo) vo.onclick = () => { viewAs = ''; render(); };
     v.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => {
@@ -4273,18 +4284,19 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
   }
 
   // ---- athlete: my own workouts ----
-  let pwFeel = '', pwSrc = '', pwLab = '', pwEdit = null;
+  let pwFeel = '', pwSrc = '', pwLab = '', pwLabs = null, pwEdit = null;
   function openPersonal(pre){
     pre = pre && pre.title ? pre : null;
     $('pwDate').value = (pre && pre.date) || todayStr(); ['pwTitle','pwWhat','pwScore','pwNote','pwVid'].forEach(id => $(id).value = ''); pwFeel = ''; paintPwFeel(); $('pwErr').textContent = '';
     pwSrc = pre ? (pre.src || '') : '';
     if(pre){ $('pwTitle').value = pre.title.slice(0,80); $('pwWhat').value = (pre.what || '').slice(0,1200); }
     pwEdit = pre && pre.src ? (A.personal||[]).filter(x => x && x.src === pre.src).slice(-1)[0] || null : null; /* Nov 23: reopening a scored card shows what was saved */
-    const ps = $('pwSlots'), n = pre && pre.slots >= 2 ? Math.min(pre.slots, 40) : 0; pwLab = n ? (pre.lab || 'Set') : '';
-    ps.innerHTML = n ? Array.from({ length: n }, (_, i) => '<label class="field"><span class="label">'+pwLab+' '+(i+1)+'</span><input data-pwslot="'+i+'" type="text" maxlength="40" placeholder="'+(pwLab === 'Interval' ? 'Time, distance or cals' : 'Reps and weight')+'"></label>').join('') : '';
+    const ps = $('pwSlots'), n = pre && pre.slots >= 2 ? Math.min(pre.slots, 40) : 0; pwLab = n ? (pre.lab || 'Set') : ''; pwLabs = n && pre.labs && Array.isArray(pre.labs.l) && pre.labs.l.length === n ? pre.labs : null;
+    const slotLab = i => pwLabs ? pwLabs.l[i] : pwLab+' '+(i+1), slotPh = i => pwLabs ? (pwLabs.p[i] || '') : (pwLab === 'Interval' ? 'Time, distance or cals' : 'Reps and weight');
+    ps.innerHTML = n ? Array.from({ length: n }, (_, i) => '<label class="field"><span class="label">'+esc(slotLab(i))+'</span><input data-pwslot="'+i+'" type="text" maxlength="40" placeholder="'+esc(slotPh(i))+'"></label>').join('') : '';
     ps.hidden = !n; $('pwScoreLab').textContent = n ? 'Total or best (optional)' : 'Score (optional)';
     if(pwEdit){ const E = pwEdit; if(E.what) $('pwWhat').value = E.what; $('pwNote').value = E.note || ''; $('pwVid').value = E.vid || ''; pwFeel = (FEELS.find(x => x[1].toLowerCase() === String(E.feel||'').toLowerCase())||[''])[0]; paintPwFeel();
-      if(Array.isArray(E.splits) && n){ E.splits.forEach((v, i) => { const inp = ps.querySelector('[data-pwslot="'+i+'"]'); if(inp) inp.value = v || ''; }); const base = String(E.s||'').split(' · ').filter(x => !new RegExp('^'+pwLab+' \\d+:').test(x)).join(' · '); $('pwScore').value = base; }
+      if(Array.isArray(E.splits) && n){ E.splits.forEach((v, i) => { const inp = ps.querySelector('[data-pwslot="'+i+'"]'); if(inp) inp.value = v || ''; }); const base = String(E.s||'').split(' · ').filter(x => !new RegExp('^'+pwLab+' \\d+:').test(x) && !(pwLabs && pwLabs.l.some(l => x.startsWith(l+':')))).join(' · '); $('pwScore').value = base; }
       else $('pwScore').value = E.s && E.s !== 'Done' ? E.s : ''; }
     $('pwSheet').hidden = false; setTimeout(() => $(pre ? 'pwScore' : 'pwTitle').focus(), 40);
   }
@@ -4300,7 +4312,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
       if(!date){ $('pwErr').textContent = 'Pick the date.'; return; }
       const rec = { id: uid(), kind:'own', date, t: Date.now(), title, what: $('pwWhat').value.trim().slice(0,1200), s: $('pwScore').value.trim().slice(0,60) };
       const spl = [...document.querySelectorAll('#pwSlots [data-pwslot]')].map(i => i.value.trim().slice(0,40));
-      if(spl.some(Boolean)){ rec.splits = spl; rec.s = ((rec.s ? rec.s+' · ' : '') + spl.map((v,i) => v ? pwLab+' '+(i+1)+': '+v : '').filter(Boolean).join(' · ')).slice(0,300); }
+      if(spl.some(Boolean)){ rec.splits = spl; rec.s = ((rec.s ? rec.s+' · ' : '') + spl.map((v,i) => v ? (pwLabs ? pwLabs.l[i] : pwLab+' '+(i+1))+': '+v : '').filter(Boolean).join(' · ')).slice(0,300); }
       if(pwFeel) rec.feel = (FEELS.find(x => x[0] === pwFeel)||['',''])[1].toLowerCase(); else if(pwEdit && pwEdit.feel) rec.feel = pwEdit.feel;
       const note = $('pwNote').value.trim().slice(0,600); if(note) rec.note = note;
       const pv = cleanVid($('pwVid').value); if(pv === null){ $('pwErr').textContent = 'That video link doesn\'t look right. Copy it from YouTube and paste it again.'; return; } if(pv) rec.vid = pv;
