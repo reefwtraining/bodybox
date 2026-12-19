@@ -3237,7 +3237,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
   }
   function longDate(s){ const [y,m,d] = s.split('-').map(Number); const dt = new Date(y,m-1,d); return DOW[dt.getDay()]+', '+MON[m-1]+' '+d; }
   function dayPhotoHtml(d){
-    const u = (LB.photos||{})[d]; if(!u) return '';
+    const ma = myAim(d), u = (ma && ma.photo) || (LB.photos||{})[d]; if(!u) return ''; // Dec 19: an athlete's own aim can carry its own photo
     return '<figure class="dphoto"><img src="'+esc(u)+'" alt="BODYBOX photo of the day, '+esc(longDate(d))+'" loading="lazy" onerror="this.parentNode.remove()"></figure>';
   }
   const AIMOPEN = new Set();
