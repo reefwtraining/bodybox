@@ -3587,10 +3587,11 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
   }
   function partLogBar(pt, entry, date){
     if(!date || /warm/i.test(pt.tag || '')) return '';
-    if(/cool|mobil|stretch|recover|rest day/i.test(pt.tag || '')){ const src = partSrc(pt, date), rec = (A.personal||[]).filter(x => x && x.src === src).slice(-1)[0]; return chkBarHtml('p~'+encodeURIComponent(src)+'~'+date+'~'+encodeURIComponent(pt.tag || 'Mobility'), rec); }
+    if(pt.score === 'none') return ''; // Dec 19: a card can set its own score entry (none | done | result)
+    if(pt.score === 'done' || (!pt.score && /cool|mobil|stretch|recover|rest day/i.test(pt.tag || ''))){ const src = partSrc(pt, date), rec = (A.personal||[]).filter(x => x && x.src === src).slice(-1)[0]; return chkBarHtml('p~'+encodeURIComponent(src)+'~'+date+'~'+encodeURIComponent(pt.tag || 'Mobility'), rec); }
     const pname = partName(pt), lk = (pt.lift && LIFTS[pt.lift]) ? pt.lift : liftByName(pname), hdr = String((pt.lines||[]).find(l => /^!/.test(String(l))) || ''), emomLift = /emom/i.test((pt.tag||'')+' '+hdr) && /jerk|clean|snatch|press|squat|deadlift|thruster/i.test((pt.tag||'')+' '+hdr), noWt = !emomLift && (/jump|bound|\bhops?\b|toss|throw|sprint|\brun|carry|medley|superset|tri-?set|core|accessory|lower leg|workout|wod|amrap|emom|for time|interval|aerobic|\bmin\b|threshold|engine|cardio|miles|team of|station|express|class timer|\d+ blocks|grit|midline|plyo|sculpt|burnout|finisher|ladder|activate|integration|holds|reset|cues|brick|\d+:\d\d/i.test(pt.tag || '') || /for time|amrap|emom|rounds? for|team of|max (rounds|reps)|\bmin\b|minutes?|\d+:\d\d/i.test(hdr));
     let plan = noWt ? [] : setPlan(pt.lines); if(!noWt && !plan.length) plan = setPlan([pt.tag || '']);
-    if(lk || plan.length){
+    if(pt.score !== 'result' && (lk || plan.length)){
       const k = setKey(pt, date);
       const done = setsFor(lk, date, k); /* Nov 23: like SugarWOD, a saved score shows here and the button edits it */
       const btn = '<button class="'+(done.length?'linkbtn':'btn solid')+'" type="button" data-psets="'+esc(k)+'" style="padding:7px 12px">'+(done.length?'Edit score':'Log my sets')+'</button>';
