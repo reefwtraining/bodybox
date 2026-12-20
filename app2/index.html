@@ -5025,7 +5025,18 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     ov.querySelector('#mpLater').onclick = done;
   }
   /* ---------- Nov 26: one-time athlete questionnaire (shows once, existing athletes too) ---------- */
+  function intakeMoreCheck(push){ // Dec 20: athletes who answered before the "anything else" question get asked it once
+    if(!A.intake || A.intake.more !== undefined || A.intake.moreAsked || window.__bbNoIntake || (typeof isCoach === 'function' && isCoach()) || document.getElementById('bbIntake')) return;
+    const ov = document.createElement('div'); ov.id = 'bbIntake';
+    ov.innerHTML = '<div class="iq-card"><p class="iq-k">Team BodyBox</p><h2>One more question</h2><div class="iq-q"><b>Anything else we should know?</b><small>Give us a quick brief on anything we didn\'t ask: more about your goal, your weaknesses, comps or races coming up, old injuries, your schedule, how you like to train. Write "Nothing else" if we covered it.</small><textarea rows="4" id="iqMore"></textarea></div><p class="iq-err" id="iqErr"></p><button type="button" class="iq-go" id="iqGo">Send to Coach Reef</button><button type="button" class="iq-more" id="iqLater">Later</button></div>';
+    document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+    const close = () => { ov.remove(); document.body.style.overflow = ''; };
+    ov.querySelector('#iqLater').onclick = close;
+    ov.querySelector('#iqGo').onclick = () => { const v = ov.querySelector('#iqMore').value.trim().slice(0, 600); if(!v){ ov.querySelector('#iqErr').textContent = 'Write a quick answer, or "Nothing else".'; return; }
+      A.intake.more = v; A.intake.moreAt = new Date().toISOString(); saveA(); try{ push(); }catch(e){} close(); };
+  }
   function intakeCheck(push){
+    if(A.intake){ try{ intakeMoreCheck(push); }catch(e){} return; }
     if(A.intake || window.__bbNoIntake || (typeof isCoach === 'function' && isCoach()) || document.getElementById('bbIntake')) return;
     const Q = [
       { k:'goals', t:'What are your goals?', s:'What do you want out of your training?', type:'text', req:true },
@@ -5036,7 +5047,8 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
       { k:'homejump', t:'Can you jump at home?', s:'Some people can\'t because of neighbors or floors.', type:'one', opts:['Yes','No'], showIf:['where','At home / garage'] },
       { k:'gymname', t:'Which location, apartment or other gym?', s:'For example: Planet Fitness Union, or the gym in your apartment building.', type:'line' },
       { k:'hurt', t:'Any injuries or anything that hurts right now?', s:'Write "None" if you\'re good.', type:'text', req:true },
-      { k:'weak', t:'What do you think your weaknesses are?', s:'Movements, lifts, engine, anything.', type:'text' }
+      { k:'weak', t:'What do you think your weaknesses are?', s:'Movements, lifts, engine, anything.', type:'text' },
+      { k:'more', t:'Anything else we should know?', s:'Give us a quick brief on anything we didn\'t ask: more about your goal, your weaknesses, comps or races coming up, old injuries, your schedule, how you like to train. Write "Nothing else" if we covered it.', type:'text', req:true }
     ];
     const ans = {};
     const ov = document.createElement('div'); ov.id = 'bbIntake';
