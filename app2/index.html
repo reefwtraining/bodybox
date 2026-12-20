@@ -5026,6 +5026,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
   }
   /* ---------- Nov 26: one-time athlete questionnaire (shows once, existing athletes too) ---------- */
   function intakeMoreCheck(push){ // Dec 20: athletes who answered before the "anything else" question get asked it once
+    try{ const hold = ((typeof LB !== 'undefined' && LB && LB.intakeHold) || {})[localStorage.getItem('bb-me') || '']; if(hold && todayStr() < hold) return; }catch(e){} // coach can hold it for someone (e.g. mid-comp)
     if(!A.intake || A.intake.more !== undefined || A.intake.moreAsked || window.__bbNoIntake || (typeof isCoach === 'function' && isCoach()) || document.getElementById('bbIntake')) return;
     const ov = document.createElement('div'); ov.id = 'bbIntake';
     ov.innerHTML = '<div class="iq-card"><p class="iq-k">Team BodyBox</p><h2>One more question</h2><div class="iq-q"><b>Anything else we should know?</b><small>Give us a quick brief on anything we didn\'t ask: more about your goal, your weaknesses, comps or races coming up, old injuries, your schedule, how you like to train. Write "Nothing else" if we covered it.</small><textarea rows="4" id="iqMore"></textarea></div><p class="iq-err" id="iqErr"></p><button type="button" class="iq-go" id="iqGo">Send to Coach Reef</button><button type="button" class="iq-more" id="iqLater">Later</button></div>';
