@@ -4293,9 +4293,11 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     if(pre){ $('pwTitle').value = pre.title.slice(0,80); $('pwWhat').value = (pre.what || '').slice(0,1200); }
     pwEdit = pre && pre.src ? (A.personal||[]).filter(x => x && x.src === pre.src).slice(-1)[0] || null : null; /* Nov 23: reopening a scored card shows what was saved */
     const ps = $('pwSlots'), n = pre && pre.slots >= 2 ? Math.min(pre.slots, 40) : 0; pwLab = n ? (pre.lab || 'Set') : ''; pwLabs = n && pre.labs && Array.isArray(pre.labs.l) && pre.labs.l.length === n ? pre.labs : null;
-    const slotLab = i => pwLabs ? pwLabs.l[i] : pwLab+' '+(i+1), slotPh = i => pwLabs ? (pwLabs.p[i] || '') : (pwLab === 'Interval' ? 'Time, distance or cals' : 'Reps and weight');
+    const slotLab = i => pwLabs ? pwLabs.l[i] : pwLab+' '+(i+1), isAmrap = /amrap/i.test((pre && pre.what) || ''), slotPh = i => pwLabs ? (pwLabs.p[i] || '') : (pwLab === 'Interval' ? (isAmrap ? 'Rounds + reps' : 'Time, distance or cals') : 'Reps and weight');
     ps.innerHTML = n ? Array.from({ length: n }, (_, i) => '<label class="field"><span class="label">'+esc(slotLab(i))+'</span><input data-pwslot="'+i+'" type="text" maxlength="40" placeholder="'+esc(slotPh(i))+'"></label>').join('') : '';
-    ps.hidden = !n; $('pwScoreLab').textContent = n ? 'Total or best (optional)' : 'Score (optional)';
+    ps.hidden = !n; { const sm = ((pre && pre.what) || '').match(/score:\s*([^\n]+)/i), sk = sm ? sm[1].toLowerCase() : ''; /* Dec 20: label the score box from the card's own Score: line */
+      const lab = /^time/.test(sk) ? ['Your time', 'min:sec, e.g. 12:34 (or CAP + reps)'] : /round/.test(sk) ? ['Rounds + reps', 'e.g. 5 + 12'] : /cal/.test(sk) ? ['Total calories', 'e.g. 240'] : /rep/.test(sk) ? ['Total reps', 'e.g. 150'] : /load|weight/.test(sk) ? ['Weight', 'lbs'] : null;
+      $('pwScoreLab').textContent = n ? (lab && /round/.test(sk) ? 'Total rounds + reps' : 'Total or best (optional)') : (lab ? lab[0] : 'Score (optional)'); $('pwScore').placeholder = lab ? lab[1] : '14:20, 5 rounds, 225 × 5'; }
     if(pwEdit){ const E = pwEdit; if(E.what) $('pwWhat').value = E.what; $('pwNote').value = E.note || ''; $('pwVid').value = E.vid || ''; pwFeel = (FEELS.find(x => x[1].toLowerCase() === String(E.feel||'').toLowerCase())||[''])[0]; paintPwFeel();
       if(Array.isArray(E.splits) && n){ E.splits.forEach((v, i) => { const inp = ps.querySelector('[data-pwslot="'+i+'"]'); if(inp) inp.value = v || ''; }); const base = String(E.s||'').split(' · ').filter(x => !new RegExp('^'+pwLab+' \\d+:').test(x) && !(pwLabs && pwLabs.l.some(l => x.startsWith(l+':')))).join(' · '); $('pwScore').value = base; }
       else $('pwScore').value = E.s && E.s !== 'Done' ? E.s : ''; }
