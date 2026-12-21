@@ -5038,6 +5038,31 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     ov.querySelector('#iqGo').onclick = () => { const v = ov.querySelector('#iqMore').value.trim().slice(0, 600); if(!v){ ov.querySelector('#iqErr').textContent = 'Write a quick answer, or "Nothing else".'; return; }
       A.intake.more = v; A.intake.moreAt = new Date().toISOString(); saveA(); try{ push(); }catch(e){} close(); };
   }
+  /* Dec 21: coach check-in for athletes who stopped using the app. LB.checkins = { id, who:[meIds], title } */
+  function checkinCheck(push){
+    if(window.__bbNoIntake || (typeof isCoach === 'function' && isCoach()) || document.getElementById('bbIntake')) return false;
+    let C = null; try{ C = (typeof LB !== 'undefined' && LB && LB.checkins) || null; }catch(e){}
+    const me = localStorage.getItem('bb-me') || '';
+    if(!C || !C.id || !Array.isArray(C.who) || !C.who.includes(me)) return false;
+    A.checkins = A.checkins || {}; if(A.checkins[C.id]) return false;
+    const opts = ["I can't sign in", "I'm not sure how it works", "Too much to read", "I forget to open it", "Busy schedule", "I'm training somewhere else", "I log in StreamFit instead", "Injury or time off", "Something else"];
+    const ov = document.createElement('div'); ov.id = 'bbIntake';
+    ov.innerHTML = '<div class="iq-card"><p class="iq-k">Team BodyBox</p><h2>Quick check-in</h2><p class="iq-s">I haven\'t seen you in the app lately. Tell me what\'s going on so I can fix it and get your program working for you. It takes 30 seconds.</p>'+
+      '<div class="iq-q" data-k="why"><b>What\'s kept you from using the app?</b><small>Pick all that fit.</small><div class="iq-chips">'+opts.map(o => '<button type="button" data-ck="'+esc(o)+'" aria-pressed="false">'+esc(o)+'</button>').join('')+'</div></div>'+
+      '<div class="iq-q"><b>Tell me more</b><small>What\'s the issue? Anything that\'s confusing, not working, or not fitting your schedule.</small><textarea rows="3" id="ckMore"></textarea></div>'+
+      '<div class="iq-q"><b>What would make it easier for you? <span class="iq-opt">optional</span></b><textarea rows="2" id="ckEasy"></textarea></div>'+
+      '<p class="iq-err" id="iqErr"></p><button type="button" class="iq-go" id="ckGo">Send it</button><button type="button" class="iq-more" id="ckLater">Later</button></div>';
+    document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+    const why = new Set(); const close = () => { ov.remove(); document.body.style.overflow = ''; };
+    ov.addEventListener('click', e => { const b = e.target.closest('[data-ck]'); if(!b) return; const v = b.dataset.ck, on = !why.has(v); on ? why.add(v) : why.delete(v); b.setAttribute('aria-pressed', String(on)); ov.querySelector('#iqErr').textContent = ''; });
+    ov.querySelector('#ckLater').onclick = close;
+    ov.querySelector('#ckGo').onclick = () => { const more = ov.querySelector('#ckMore').value.trim().slice(0, 600), easy = ov.querySelector('#ckEasy').value.trim().slice(0, 600);
+      if(!why.size && !more){ ov.querySelector('#iqErr').textContent = 'Pick at least one, or tell me what\'s going on.'; return; }
+      A.checkins[C.id] = { why: [...why], more, easy, at: new Date().toISOString() }; saveA(); try{ push(); }catch(e){}
+      ov.querySelector('.iq-card').innerHTML = '<p class="iq-k">Team BodyBox</p><h2>Thank you</h2><p class="iq-s">Got it. I\'ll look at this and reach out in the chat. Your program for today is ready for you.</p><button type="button" class="iq-go" id="ckDone">Go to my program</button>';
+      ov.querySelector('#ckDone').onclick = close; };
+    return true;
+  }
   function intakeCheck(push){
     if(A.intake){ try{ intakeMoreCheck(push); }catch(e){} return; }
     if(A.intake || window.__bbNoIntake || (typeof isCoach === 'function' && isCoach()) || document.getElementById('bbIntake')) return;
@@ -5103,7 +5128,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
         ['log','scores','personal','done','skills'].forEach(f => { if(Array.isArray(ca[f])){ if(!Array.isArray(A[f])) A[f] = []; n += union(A[f], ca[f], idk); const rv = new Map(ca[f].filter(x => x && x.vid && x.id).map(x => [x.id, x.vid])); A[f].forEach(x => { if(x && !x.vid && rv.has(x.id)){ x.vid = rv.get(x.id); n++; } }); } });
         if(Array.isArray(ca.subs)){ if(!Array.isArray(A.subs)) A.subs = []; n += union(A.subs, ca.subs, x => x ? (x.e+'|'+x.a) : null); }
         if(Array.isArray(ca.unsync)){ union(A.unsync, ca.unsync, x => String(x)); }
-        ['evNotes','evVids','indr','moves','weekly','health'].forEach(f => { const o = ca[f]; if(o && typeof o === 'object' && !Array.isArray(o)){ if(!A[f] || typeof A[f] !== 'object') A[f] = {}; Object.keys(o).forEach(k => { if(!(k in A[f])){ A[f][k] = o[k]; n++; } }); } });
+        ['evNotes','evVids','indr','moves','weekly','health','checkins'].forEach(f => { const o = ca[f]; if(o && typeof o === 'object' && !Array.isArray(o)){ if(!A[f] || typeof A[f] !== 'object') A[f] = {}; Object.keys(o).forEach(k => { if(!(k in A[f])){ A[f][k] = o[k]; n++; } }); } });
         Object.keys(A.moves||{}).forEach(k => { if(!LIFTS[k]){ LIFTS[k] = A.moves[k]; LIFT_ORDER.push(k); } });
         if(ca.coachGoal && typeof ca.coachGoal === 'object' && (!A.coachGoal || (ca.coachGoal.at||'') > (A.coachGoal.at||''))){ A.coachGoal = ca.coachGoal; n++; }
         if(!A.name && ca.name){ A.name = ca.name; n++; }
@@ -5155,7 +5180,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
       catch(e){ try{ await new Promise(r => setTimeout(r, 800 + Math.random()*800)); s = await ref.get(); }catch(x){ ref = null; return; } }
       if(s && s.exists){ const d = s.data(); if(d) try{ mergeIn(JSON.parse(JSON.stringify(d))); }catch(e){} }
       ready = true; pullCoach(); push();
-      setTimeout(() => { try{ intakeCheck(push); }catch(e){} }, 1500); // Nov 26: one-time questionnaire
+      setTimeout(() => { try{ if(checkinCheck(push)) return; }catch(e){} try{ intakeCheck(push); }catch(e){} }, 1500); // Nov 26: one-time questionnaire (Dec 21: coach check-in first)
       setTimeout(() => { try{ musicPopCheck(push); }catch(e){} }, 2500); // Nov 26: music pop-up after the questionnaire
       setInterval(() => { if(document.visibilityState === 'visible') pullCoach(); }, 300000); let pcLast = Date.now(); document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && Date.now() - pcLast > 60000){ pcLast = Date.now(); pullCoach(); } }); /* Dec 4: was every 60s, reading the whole folder: too many reads */
       setInterval(push, 4000);
