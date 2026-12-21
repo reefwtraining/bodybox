@@ -4183,7 +4183,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     if(sb.indexOf('data-psets') >= 0){
       h += sb + '<div class="row" style="justify-content:flex-end;margin-top:4px"><button class="linkbtn" type="button" data-ilog="'+esc(it.id)+'">'+(r ? 'Result: '+esc(r.s||'Done')+' · edit' : 'Or log a result / note')+'</button></div>';
     } else if(it._src === 'mine' || (!it._src)){
-      if(!it.score || it.score === 'none'){ const sl = /mobility|stretch|knee pt|rebuild|band work|at home/i.test(it.title || '') ? null : resSlots({ tag: it.title || it.tag || '', lines: it.lines || [] }); h += chkBarHtml('i|'+it.id, r, sl ? 'Log each '+sl.lab.toLowerCase()+' + note' : ''); }
+      if(!it.score || it.score === 'none' || it.score === 'done'){ const sl = /mobility|stretch|knee pt|rebuild|band work|at home/i.test(it.title || '') ? null : resSlots({ tag: it.title || it.tag || '', lines: it.lines || [] }); h += chkBarHtml('i|'+it.id, r, sl ? 'Log each '+sl.lab.toLowerCase()+' + note' : ''); }
       else if(r) h += '<div class="logbar"><span>Logged: <b>'+esc(r.s||'Done')+'</b>'+(r.feel?' · felt '+esc(r.feel):'')+'</span><button class="linkbtn" type="button" data-ilog="'+esc(it.id)+'">Edit score</button></div>';
       else h += '<div class="logbar"><span>'+(it.board?'Counts on the board':'Counts toward your own progress')+'</span><button class="btn solid" type="button" data-ilog="'+esc(it.id)+'" style="padding:7px 12px">Log my result</button></div>';
     }
