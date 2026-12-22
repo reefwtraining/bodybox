@@ -151,10 +151,10 @@ h1{font-size:clamp(30px,4.4vw,40px)}h3{font-size:22px}.head h2{font-size:clamp(2
 .logo{flex:none}.logo .gw{display:inline-flex;align-items:center;flex:none}.logo img{flex:none}.logo img{height:30px;margin-right:1px;width:auto;border-radius:0}.logo .r{color:var(--acc)}
 .brand small{font-family:var(--cond);letter-spacing:.3em;font-size:13px;color:var(--sub);padding-left:2px}
 .top .row1 .logo{font-size:20px}.top .row1 .logo img{height:24px;width:auto;border-radius:0}
-#bbGate{position:fixed;inset:0;z-index:20000;background:#111111;color:#F4F2EE;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;font-family:var(--body)}
+#bbGate{position:fixed;inset:0;z-index:20000;background:#111111;color:#F4F2EE;display:flex;align-items:flex-start;justify-content:center;padding:24px;overflow:auto;font-family:var(--body)}
 #bbGate[hidden]{display:none}
 #bbGate .gfree{border:1px solid #2A2A2A;border-radius:16px;padding:12px;display:grid;gap:10px;background:#161616}#bbGate .gfree .gfr{display:flex;gap:12px;align-items:center}#bbGate .gfree img{width:64px;height:64px;border-radius:10px;object-fit:cover}#bbGate .gfree b{display:block;font-size:15px}#bbGate .gfree span{color:#8F8B84;font-size:13px}#bbGate .gfree audio{width:100%;height:36px}#bbGate .gfree a.gbtn{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
-#bbGate .gcard{width:100%;max-width:380px;display:grid;gap:14px}
+#bbGate .gcard{width:100%;max-width:380px;display:grid;gap:14px;margin:auto}
 #bbGate .glogo{display:flex;flex-direction:column;align-items:center;gap:8px}
 #bbGate .glogo .logo{font-size:34px}#bbGate .glogo .logo img{height:44px}
 #bbGate .glogo small{font-family:var(--cond);letter-spacing:.35em;color:#8F8B84;font-size:15px}
@@ -757,9 +757,11 @@ const G = document.getElementById('bbGate');
 const esc = s => String(s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LOGO = '<div class="glogo"><img class="ghp" src="icon-192.png" alt=""><span class="logo" aria-label="BODY BOX"><span class="gw"><img src="b-mark.png" alt="">ODY</span><span class="gw r"><img src="b-mark-red.png" alt="">OX</span></span><small>MUSIC</small></div>';
 const card = h => { G.hidden = false; G.innerHTML = '<div class="gcard">'+LOGO+h+'</div>'; };
-const FREE = '<div class="gfree"><div class="gfr"><img src="covers/kdgt.jpg" alt=""><div><b>Keep Doing Great Things</b><span>Free 1:30 sample. Use it on your post.</span></div></div>'+
-  '<audio controls preload="none" src="free/keep-doing-great-things-sample.mp3"></audio>'+
-  '<a class="gbtn" href="free/keep-doing-great-things-sample.mp3" download="TeamBodyBox Music - Keep Doing Great Things.mp3">Download the sample</a></div>';
+const freeCard = (t,img,f) => '<div class="gfree"><div class="gfr"><img src="'+img+'" alt=""><div><b>'+t+'</b><span>Free 1:30 sample. Use it on your post.</span></div></div>'+
+  '<audio controls preload="none" src="free/'+f+'"></audio>'+
+  '<a class="gbtn" href="free/'+f+'" download="TeamBodyBox Music - '+t+'.mp3">Download the sample</a></div>';
+const FREE = freeCard('Body, Mind &amp; Heart','covers/soon/body-mind-and-heart.jpg','body-mind-and-heart-sample.mp3')+
+  freeCard('Keep Doing Great Things','covers/kdgt.jpg','keep-doing-great-things-sample.mp3');
 const spin = () => card('<div class="gspin"></div>');
 const errText = e => { const c=(e&&e.code)||'';
   if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')) return "That email and password don't match.";
