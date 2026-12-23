@@ -1,0 +1,86 @@
+{
+ "title": "Knee PT",
+ "who": "Juan",
+ "gap": 5,
+ "parts": [
+  {
+   "name": "Warm Up",
+   "steps": [
+    [
+     "Easy Row or Bike",
+     300
+    ]
+   ]
+  },
+  {
+   "name": "3 Rounds, slow",
+   "steps": [
+    [
+     "Wall Sit, thighs above parallel",
+     40
+    ],
+    [
+     "100 ft Backward Sled Drag (or backward walk)",
+     90
+    ],
+    [
+     "12 Ring or Ball Hamstring Curls",
+     45
+    ],
+    [
+     "Banded Clamshells, 15 reps (left)",
+     40
+    ],
+    [
+     "Banded Clamshells, 15 reps (right)",
+     40
+    ],
+    [
+     "10/10 Banded Lateral Walks",
+     45
+    ]
+   ],
+   "rounds": 3
+  },
+  {
+   "name": "Calf Raises",
+   "steps": [
+    [
+     "15 Calf Raises, 2 sec pause",
+     45
+    ],
+    [
+     "Rest",
+     30,
+     "rest"
+    ],
+    [
+     "15 Calf Raises, 2 sec pause",
+     45
+    ],
+    [
+     "Rest",
+     30,
+     "rest"
+    ],
+    [
+     "15 Calf Raises, 2 sec pause",
+     45
+    ]
+   ]
+  },
+  {
+   "name": "Finish",
+   "steps": [
+    [
+     "Foam Roll Quads + Outer Thigh (left)",
+     60
+    ],
+    [
+     "Foam Roll Quads + Outer Thigh (right)",
+     60
+    ]
+   ]
+  }
+ ]
+}

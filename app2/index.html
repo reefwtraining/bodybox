@@ -554,6 +554,7 @@ textarea.notein{width:100%;min-height:84px;font:inherit;font-size:16px;backgroun
 .lv-ic{width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px;cursor:pointer}
 .lv-chip{font:700 13px "JetBrains Mono",ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;background:#C8102E;padding:7px 12px;border-radius:999px}
 .lv-tap{position:absolute;inset:70px 0 130px;z-index:2}
+.ltimer{list-style:none;margin:0 0 10px;padding:0}.ltimer::before{display:none}.ltimer-b{display:block;text-align:center;background:#c8102e;color:#fff !important;font-weight:800;letter-spacing:1px;padding:12px 14px;border-radius:10px;text-decoration:none !important;font-size:15px}
 .lv-ready{margin:0;color:#fff;font-size:22px;font-weight:800;line-height:1.2;text-shadow:0 1px 6px rgba(0,0,0,.8)}.lv-ready span{display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#ff4d5e;font-weight:700;margin-bottom:2px}.lv-ready small{display:block;font-size:13px;font-weight:500;color:#ddd;margin-top:2px}
 .lv-set{position:absolute;left:0;right:0;bottom:118px;z-index:3;padding:12px 14px 4px;background:linear-gradient(transparent,rgba(0,0,0,.75) 30%);display:grid;gap:10px}
 .lv-modes{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -1048,6 +1049,9 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
       .catch(() => { li.querySelector('.lask-s').textContent = 'Saved. It will show for Coach Reef, but the message didn\'t send. Check your connection.'; });
   });
   function lineHtml(l, lift, noSwap){
+    // Dec 23 (Reef): "Timer: <link>" on a card = a big Start timer button sitting at the top of the card (BODYBOX timer page, runs in the browser)
+    const tm = /^\s*timer\s*:\s*(https:\/\/[^\s<"]+)\s*$/i.exec(l);
+    if(tm) return '<li class="ltimer"><a class="ltimer-b" href="'+esc(tm[1])+'" target="_blank" rel="noopener">&#9654;&nbsp; Start timer</a></li>';
     const bold = l.trim().startsWith('!');
     let t = esc(bold ? l.trim().slice(1) : l);
     t = t.replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, (m, txt, u) => '<a href="'+u+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">'+txt+'</a>');

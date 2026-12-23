@@ -80,12 +80,13 @@
       if(p.modes && !p.modes.includes(md)) return;
       const r = p.rounds || 1;
       for(let i = 0; i < r; i++){
-        p.steps.forEach(s => steps.push({ part: p.name + (r > 1 ? ' · Round ' + (i + 1) + ' of ' + r : ''), name: s[0], sec: s[1] }));
+        p.steps.forEach(s => steps.push({ part: p.name + (r > 1 ? ' · Round ' + (i + 1) + ' of ' + r : ''), name: s[0], sec: s[1], rest: s[2] === 'rest' }));
       }
     });
     // a short "get ready" before every movement
     const g = D.gap || 0, out = [];
-    steps.forEach((s, i) => { if(g) out.push({ gap: true, part: s.part, name: s.name, sec: i === 0 ? 10 : g }); out.push(s); });
+    // a "get ready" before the first movement, and (when gap > 0) before every movement that doesn't follow a rest
+    steps.forEach((s, i) => { const prevRest = i > 0 && steps[i - 1].rest; if(i === 0 || (g && !s.rest && !prevRest)) out.push({ gap: true, part: s.part, name: s.name, sec: i === 0 ? 10 : g }); out.push(s); });
     steps = out;
   }
   const total = () => steps.reduce((a, s) => a + s.sec, 0);
@@ -94,6 +95,7 @@
   function pick(){
     $('#who').textContent = D.who || '';
     const ks = Object.keys(D.modes || { full: 'Start' });
+    if(!D.modes){ mode = 'full'; build(mode); idx = 0; left = steps[0].sec; screen(); return; }
     m.innerHTML = '<div class="part">' + esc(D.title) + '</div><div class="now">Pick your version</div><div class="modes">' +
       ks.map(k => { build(k); return '<button class="mode" data-k="' + k + '">' + esc((D.modes || {})[k] || k) + '<small>' + steps.filter(s => !s.gap).length + ' movements · ' + fmt(total()).replace(/:\d\d$/, '') + ' min</small></button>'; }).join('') +
       '</div><p class="tip">Keep this screen open. Turn your sound on for the beeps.</p>';
@@ -108,7 +110,7 @@
       '<div class="next" id="next"></div><div class="list" id="list"></div>' +
       '<div class="ctrls"><button class="c" id="back">Back</button><button class="c go" id="go">Start</button><button class="c" id="skip">Skip</button></div>';
     const L = $('#list'); let html = '', lastPart = '';
-    steps.forEach((s, i) => { if(s.gap) return; if(s.part !== lastPart){ html += '<div class="h">' + esc(s.part) + '</div>'; lastPart = s.part; } html += '<div data-i="' + i + '"><span>' + esc(s.name) + '</span><span>' + fmt(s.sec) + '</span></div>'; });
+    steps.forEach((s, i) => { if(s.gap) return; if(s.part !== lastPart){ html += '<div class="h">' + esc(s.part) + '</div>'; lastPart = s.part; } html += '<div data-i="' + i + '"' + (s.rest ? ' style="font-style:italic"' : '') + '><span>' + esc(s.name) + '</span><span>' + fmt(s.sec) + '</span></div>'; });
     L.innerHTML = html;
     L.querySelectorAll('[data-i]').forEach(r => r.onclick = () => { jump(+r.dataset.i - (steps[+r.dataset.i - 1] && steps[+r.dataset.i - 1].gap ? 1 : 0)); });
     $('#go').onclick = toggle; $('#skip').onclick = () => jump(nextReal(idx)); $('#back').onclick = () => jump(prevReal(idx));
@@ -143,7 +145,7 @@
       const was = steps[idx]; idx++;
       if(idx >= steps.length){ finish(); return; }
       left = steps[idx].sec;
-      if(!steps[idx].gap){ beep(880, .35); vib([120, 60, 120]); } else if(!was.gap){ beep(700, .2); vib(80); }
+      if(!steps[idx].gap && !steps[idx].rest){ beep(880, .35); vib([120, 60, 120]); } else if(!was.gap && !was.rest){ beep(700, .2); vib(80); }
     }
     paint();
   }
@@ -154,9 +156,9 @@
   }
   function paint(){
     const s = steps[idx]; if(!s) return;
-    $('#part').textContent = s.gap ? 'Get ready' : s.part;
+    $('#part').textContent = s.gap ? 'Get ready' : (s.rest ? 'Rest · ' + s.part : s.part);
     $('#now').textContent = s.gap ? 'Next: ' + s.name : s.name;
-    const c = $('#clock'); c.textContent = fmt(left); c.className = 'clock' + (s.gap ? ' gap' : '');
+    const c = $('#clock'); c.textContent = fmt(left); c.className = 'clock' + (s.gap || s.rest ? ' gap' : '');
     $('#bar').style.width = (100 * (1 - left / s.sec)) + '%';
     const real = steps.filter(x => !x.gap), ri = real.indexOf(s.gap ? steps[idx + 1] : s);
     $('#pos').textContent = 'Movement ' + (ri + 1) + ' of ' + real.length;

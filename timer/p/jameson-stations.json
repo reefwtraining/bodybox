@@ -1,0 +1,102 @@
+{
+ "title": "Class: 5 Stations",
+ "who": "Jameson",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Round 1 \u00b7 4:00 stations",
+   "steps": [
+    [
+     "S1 \u00b7 Max Cal Bike",
+     240
+    ],
+    [
+     "Move to the next station",
+     60,
+     "rest"
+    ],
+    [
+     "S2 \u00b7 10 Goblet Box Squats + 10 Left-Arm KB Swings",
+     240
+    ],
+    [
+     "Move to the next station",
+     60,
+     "rest"
+    ],
+    [
+     "S3 \u00b7 Max Cal Bike (or sled / lunges)",
+     240
+    ],
+    [
+     "Move to the next station",
+     60,
+     "rest"
+    ],
+    [
+     "S4 \u00b7 5 Box Step-Ups + 6 Left-Arm DB Snatches",
+     240
+    ],
+    [
+     "Move to the next station",
+     60,
+     "rest"
+    ],
+    [
+     "S5 \u00b7 10 Hollow Rocks + 15 Sit-Ups",
+     240
+    ],
+    [
+     "Rest, then Round 2",
+     60,
+     "rest"
+    ]
+   ]
+  },
+  {
+   "name": "Round 2 \u00b7 2:00 stations, sprint",
+   "steps": [
+    [
+     "S1 \u00b7 Max Cal Bike",
+     120
+    ],
+    [
+     "Move to the next station",
+     45,
+     "rest"
+    ],
+    [
+     "S2 \u00b7 10 Goblet Box Squats + 10 Left-Arm KB Swings",
+     120
+    ],
+    [
+     "Move to the next station",
+     45,
+     "rest"
+    ],
+    [
+     "S3 \u00b7 Max Cal Bike (or sled / lunges)",
+     120
+    ],
+    [
+     "Move to the next station",
+     45,
+     "rest"
+    ],
+    [
+     "S4 \u00b7 5 Box Step-Ups + 6 Left-Arm DB Snatches",
+     120
+    ],
+    [
+     "Move to the next station",
+     45,
+     "rest"
+    ],
+    [
+     "S5 \u00b7 10 Hollow Rocks + 15 Sit-Ups",
+     120
+    ]
+   ]
+  }
+ ]
+}

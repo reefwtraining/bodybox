@@ -1,0 +1,59 @@
+{
+ "title": "Strength (20 min)",
+ "who": "Jameson",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "A \u00b7 Goblet Box Squat 4 x 8",
+   "steps": [
+    [
+     "8 Goblet Box Squats, 35-44 lb",
+     45
+    ],
+    [
+     "Rest",
+     90,
+     "rest"
+    ]
+   ],
+   "rounds": 4
+  },
+  {
+   "name": "B \u00b7 Left-Arm DB Snatch Breakdown \u00b7 EMOM 8",
+   "steps": [
+    [
+     "Min 1: 3 High Pulls",
+     60
+    ],
+    [
+     "Min 2: 3 Muscle Snatches",
+     60
+    ],
+    [
+     "Min 3: 3 High Pulls",
+     60
+    ],
+    [
+     "Min 4: 3 Muscle Snatches",
+     60
+    ],
+    [
+     "Min 5: 3 High Pulls",
+     60
+    ],
+    [
+     "Min 6: 3 Muscle Snatches",
+     60
+    ],
+    [
+     "Min 7: 3 High Pulls",
+     60
+    ],
+    [
+     "Min 8: 3 Muscle Snatches",
+     60
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "title": "Double-Under Builder",
+ "who": "Jared",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Pogo",
+   "steps": [
+    [
+     "Pogo Hops",
+     120
+    ]
+   ]
+  },
+  {
+   "name": "Singles \u00b7 3 x :30",
+   "steps": [
+    [
+     "Single-unders, high jump every 4th rep",
+     30
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ]
+   ],
+   "rounds": 3
+  },
+  {
+   "name": "8 Sets",
+   "steps": [
+    [
+     "3 Single-Unders + 1 Double-Under",
+     15
+    ],
+    [
+     "Rest",
+     15,
+     "rest"
+    ]
+   ],
+   "rounds": 8
+  },
+  {
+   "name": "5 Tries",
+   "steps": [
+    [
+     "Try 2 Double-Unders in a row",
+     15
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ]
+   ],
+   "rounds": 5
+  }
+ ]
+}

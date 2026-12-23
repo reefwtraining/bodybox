@@ -1,0 +1,70 @@
+{
+ "title": "Hip, Knee + Ankle Mobility",
+ "who": "Juan",
+ "gap": 5,
+ "parts": [
+  {
+   "name": "2 Rounds, slow",
+   "steps": [
+    [
+     "Ankle Rocks, 10 reps (left)",
+     30
+    ],
+    [
+     "Ankle Rocks, 10 reps (right)",
+     30
+    ],
+    [
+     "Half-Kneeling Hip Flexor Stretch (left)",
+     45
+    ],
+    [
+     "Half-Kneeling Hip Flexor Stretch (right)",
+     45
+    ],
+    [
+     "10/10 90/90 Hip Switches",
+     45
+    ],
+    [
+     "Banded Terminal Knee Extensions, 10 reps (left)",
+     30
+    ],
+    [
+     "Banded Terminal Knee Extensions, 10 reps (right)",
+     30
+    ],
+    [
+     "Figure 4 Stretch on your back (left)",
+     45
+    ],
+    [
+     "Figure 4 Stretch on your back (right)",
+     45
+    ],
+    [
+     "Supine Hamstring Floss, 10 reps (left)",
+     30
+    ],
+    [
+     "Supine Hamstring Floss, 10 reps (right)",
+     30
+    ]
+   ],
+   "rounds": 2
+  },
+  {
+   "name": "Finish",
+   "steps": [
+    [
+     "Calf Stretch on the wall (left)",
+     60
+    ],
+    [
+     "Calf Stretch on the wall (right)",
+     60
+    ]
+   ]
+  }
+ ]
+}

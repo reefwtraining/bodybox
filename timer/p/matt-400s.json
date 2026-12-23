@@ -1,0 +1,40 @@
+{
+ "title": "Run Intervals \u00b7 6 x 400m",
+ "who": "Matt",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Warm Up",
+   "steps": [
+    [
+     "Easy Jog",
+     600
+    ]
+   ]
+  },
+  {
+   "name": "6 x 400m",
+   "steps": [
+    [
+     "400m hard, even pace",
+     105
+    ],
+    [
+     "Walk or easy jog",
+     90,
+     "rest"
+    ]
+   ],
+   "rounds": 6
+  },
+  {
+   "name": "Cool Down",
+   "steps": [
+    [
+     "Easy Cool Down",
+     600
+    ]
+   ]
+  }
+ ]
+}

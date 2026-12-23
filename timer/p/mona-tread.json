@@ -1,0 +1,40 @@
+{
+ "title": "Treadmill Intervals",
+ "who": "Mona",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Warm Up",
+   "steps": [
+    [
+     "Easy walk",
+     300
+    ]
+   ]
+  },
+  {
+   "name": "8 Rounds",
+   "steps": [
+    [
+     "Fast walk or jog",
+     60
+    ],
+    [
+     "Easy walk",
+     60,
+     "rest"
+    ]
+   ],
+   "rounds": 8
+  },
+  {
+   "name": "Cool Down",
+   "steps": [
+    [
+     "Easy walk",
+     240
+    ]
+   ]
+  }
+ ]
+}

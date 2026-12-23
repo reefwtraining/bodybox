@@ -1,0 +1,62 @@
+{
+ "title": "Wrist + Knee Recovery + Mobility",
+ "who": "James",
+ "gap": 5,
+ "parts": [
+  {
+   "name": "2 Rounds, slow",
+   "steps": [
+    [
+     "Foam Roll Quads + Calves",
+     60
+    ],
+    [
+     "Foam Roll / Ball on the Forearms",
+     60
+    ],
+    [
+     "Heel Slides, 10 reps (left)",
+     30
+    ],
+    [
+     "Heel Slides, 10 reps (right)",
+     30
+    ],
+    [
+     "Straight Leg Raises, 10 reps (left)",
+     30
+    ],
+    [
+     "Straight Leg Raises, 10 reps (right)",
+     30
+    ],
+    [
+     "Wall Prayer Stretch",
+     20
+    ],
+    [
+     "Reverse Prayer Stretch",
+     20
+    ],
+    [
+     "Wrist Flexor Stretch, palms down",
+     30
+    ],
+    [
+     "Wrist Extensor Stretch, backs of hands",
+     30
+    ]
+   ],
+   "rounds": 2
+  },
+  {
+   "name": "Finish",
+   "steps": [
+    [
+     "Legs Up the Wall",
+     120
+    ]
+   ]
+  }
+ ]
+}

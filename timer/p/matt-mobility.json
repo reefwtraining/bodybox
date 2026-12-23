@@ -1,0 +1,41 @@
+{
+ "title": "Mobility",
+ "who": "Matt",
+ "gap": 5,
+ "parts": [
+  {
+   "name": "2 Rounds, slow",
+   "steps": [
+    [
+     "Couch Stretch (left)",
+     45
+    ],
+    [
+     "Couch Stretch (right)",
+     45
+    ],
+    [
+     "10/10 Leg Swings, front to back",
+     40
+    ],
+    [
+     "10 Calf Raises, 2 sec at the top",
+     35
+    ],
+    [
+     "Pigeon Stretch (left)",
+     45
+    ],
+    [
+     "Pigeon Stretch (right)",
+     45
+    ],
+    [
+     "Deep Squat Hold",
+     30
+    ]
+   ],
+   "rounds": 2
+  }
+ ]
+}

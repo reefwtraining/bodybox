@@ -1,0 +1,41 @@
+{
+ "title": "Scap + Lat Primer \u00b7 Mobility",
+ "who": "Danny",
+ "gap": 5,
+ "parts": [
+  {
+   "name": "2 Rounds, slow",
+   "steps": [
+    [
+     "10 Scap Pull-Ups",
+     40
+    ],
+    [
+     "10 Straight-Arm Banded Lat Pulldowns",
+     40
+    ],
+    [
+     "10 Band Pull-Aparts",
+     30
+    ],
+    [
+     "5 Wall Slides, back flat",
+     30
+    ],
+    [
+     "Lat Stretch on the rig (left)",
+     30
+    ],
+    [
+     "Lat Stretch on the rig (right)",
+     30
+    ],
+    [
+     "5 PVC Overhead Squats, 3 sec pause",
+     45
+    ]
+   ],
+   "rounds": 2
+  }
+ ]
+}

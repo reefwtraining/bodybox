@@ -1,0 +1,71 @@
+{
+ "title": "Rest Day: Recovery + Mobility",
+ "who": "Jo",
+ "gap": 5,
+ "parts": [
+  {
+   "name": "Easy",
+   "steps": [
+    [
+     "Easy walk outside or easy bike",
+     900
+    ]
+   ]
+  },
+  {
+   "name": "2 Rounds, slow",
+   "steps": [
+    [
+     "Couch Stretch (left)",
+     60
+    ],
+    [
+     "Couch Stretch (right)",
+     60
+    ],
+    [
+     "Ankle Rocks, 10 reps (left)",
+     30
+    ],
+    [
+     "Ankle Rocks, 10 reps (right)",
+     30
+    ],
+    [
+     "10/10 90/90 Hip Switches",
+     45
+    ],
+    [
+     "Deep Squat Hold",
+     60
+    ],
+    [
+     "Pigeon (left)",
+     45
+    ],
+    [
+     "Pigeon (right)",
+     45
+    ],
+    [
+     "10 Band Pull-Aparts",
+     30
+    ],
+    [
+     "Lat Stretch on a bar or door frame",
+     60
+    ]
+   ],
+   "rounds": 2
+  },
+  {
+   "name": "Finish",
+   "steps": [
+    [
+     "Legs Up the Wall",
+     180
+    ]
+   ]
+  }
+ ]
+}

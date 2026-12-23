@@ -1,0 +1,40 @@
+{
+ "title": "Assault Bike Cadence Builder",
+ "who": "Ashley",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Warm Up",
+   "steps": [
+    [
+     "Easy spin",
+     300
+    ]
+   ]
+  },
+  {
+   "name": "8 Rounds",
+   "steps": [
+    [
+     ":30 Fast spin, 75+ rpm",
+     30
+    ],
+    [
+     "Easy spin",
+     90,
+     "rest"
+    ]
+   ],
+   "rounds": 8
+  },
+  {
+   "name": "Cool Down",
+   "steps": [
+    [
+     "Easy spin",
+     300
+    ]
+   ]
+  }
+ ]
+}

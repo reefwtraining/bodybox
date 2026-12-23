@@ -1,0 +1,41 @@
+{
+ "title": "Left Wrist PT",
+ "who": "James",
+ "gap": 5,
+ "parts": [
+  {
+   "name": "2 Rounds",
+   "steps": [
+    [
+     "10 Wrist Circles each way",
+     30
+    ],
+    [
+     "Wrist Flexor Stretch (gentle)",
+     30
+    ],
+    [
+     "Wrist Extensor Stretch (gentle)",
+     30
+    ],
+    [
+     "15 Wrist Curls, 2.5-5 lb",
+     40
+    ],
+    [
+     "15 Reverse Wrist Curls",
+     40
+    ],
+    [
+     "10 Side-to-Side Wrist Tilts, light DB",
+     30
+    ],
+    [
+     "Grip Squeezes",
+     20
+    ]
+   ],
+   "rounds": 2
+  }
+ ]
+}
