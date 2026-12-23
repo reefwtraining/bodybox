@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>BODYBOX Timer</title>
+<style>
+  :root{--red:#c8102e;--red2:#ff4d5e;--bg:#0b0b0b;--card:#161616;--line:#2a2a2a;--txt:#f4f1ec;--mute:#9a968f}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+  body{display:flex;flex-direction:column;min-height:100%;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+  header b{letter-spacing:3px;font-size:13px}
+  header b span{color:var(--red2)}
+  header small{color:var(--mute);font-size:13px}
+  main{flex:1;display:flex;flex-direction:column;padding:18px;gap:16px;max-width:560px;width:100%;margin:0 auto}
+  .modes{display:flex;flex-direction:column;gap:10px}
+  .mode{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left;color:var(--txt);font-size:16px;font-weight:600;cursor:pointer}
+  .mode small{display:block;color:var(--mute);font-weight:400;font-size:13px;margin-top:4px}
+  .mode.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+  .part{color:var(--red2);font-size:12px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase}
+  .now{font-size:30px;font-weight:800;line-height:1.15;min-height:70px}
+  .clock{font-size:min(34vw,170px);font-weight:800;font-variant-numeric:tabular-nums;text-align:center;line-height:1;letter-spacing:-2px}
+  .clock.gap{color:var(--mute)}
+  .bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--red);transition:width .25s linear}
+  .meta{display:flex;justify-content:space-between;color:var(--mute);font-size:14px}
+  .next{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px}
+  .next span{color:var(--mute);font-size:12px;letter-spacing:2px;display:block;margin-bottom:4px}
+  .ctrls{display:grid;grid-template-columns:1fr 2fr 1fr;gap:10px;margin-top:auto}
+  button.c{border:0;border-radius:14px;padding:18px 0;font-size:17px;font-weight:700;color:var(--txt);background:var(--card);border:1px solid var(--line);cursor:pointer}
+  button.go{background:var(--red);border-color:var(--red);font-size:19px;letter-spacing:1px}
+  .list{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 0;max-height:34vh;overflow:auto}
+  .list div{display:flex;justify-content:space-between;padding:8px 16px;font-size:14px;color:var(--mute)}
+  .list div.h{color:var(--red2);font-size:11px;letter-spacing:2px;font-weight:700;padding-top:12px}
+  .list div.cur{color:var(--txt);font-weight:700;background:#221214}
+  .list div.done{text-decoration:line-through;opacity:.5}
+  .err{color:var(--red2);padding:30px 0;text-align:center}
+  .tip{color:var(--mute);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<header><b>BODY<span>BOX</span> TIMER</b><small id="who"></small></header>
+<main id="m"><div class="err" id="msg">Loading…</div></main>
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const m = $('#m');
+  const qs = new URLSearchParams(location.search);
+  const id = (qs.get('p') || '').replace(/[^a-z0-9-]/gi, '');
+  const fmt = s => { s = Math.max(0, Math.ceil(s)); const mm = Math.floor(s / 60), ss = s % 60; return mm + ':' + String(ss).padStart(2, '0'); };
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  if(!id){ $('#msg').textContent = 'No timer picked.'; return; }
+
+  let D, steps = [], idx = 0, left = 0, running = false, last = 0, tick = null, wake = null, actx = null, mode = null;
+
+  function beep(f, d){
+    try{
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(.25, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + d);
+      o.start(); o.stop(actx.currentTime + d);
+    }catch(e){}
+  }
+  function vib(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
+  async function lock(on){
+    try{
+      if(on && 'wakeLock' in navigator && !wake){ wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); }
+      if(!on && wake){ await wake.release(); wake = null; }
+    }catch(e){}
+  }
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && running) lock(true); });
+
+  function build(md){
+    steps = [];
+    D.parts.forEach(p => {
+      if(p.modes && !p.modes.includes(md)) return;
+      const r = p.rounds || 1;
+      for(let i = 0; i < r; i++){
+        p.steps.forEach(s => steps.push({ part: p.name + (r > 1 ? ' · Round ' + (i + 1) + ' of ' + r : ''), name: s[0], sec: s[1] }));
+      }
+    });
+    // a short "get ready" before every movement
+    const g = D.gap || 0, out = [];
+    steps.forEach((s, i) => { if(g) out.push({ gap: true, part: s.part, name: s.name, sec: i === 0 ? 10 : g }); out.push(s); });
+    steps = out;
+  }
+  const total = () => steps.reduce((a, s) => a + s.sec, 0);
+  const remaining = () => left + steps.slice(idx + 1).reduce((a, s) => a + s.sec, 0);
+
+  function pick(){
+    $('#who').textContent = D.who || '';
+    const ks = Object.keys(D.modes || { full: 'Start' });
+    m.innerHTML = '<div class="part">' + esc(D.title) + '</div><div class="now">Pick your version</div><div class="modes">' +
+      ks.map(k => { build(k); return '<button class="mode" data-k="' + k + '">' + esc((D.modes || {})[k] || k) + '<small>' + steps.filter(s => !s.gap).length + ' movements · ' + fmt(total()).replace(/:\d\d$/, '') + ' min</small></button>'; }).join('') +
+      '</div><p class="tip">Keep this screen open. Turn your sound on for the beeps.</p>';
+    m.querySelectorAll('.mode').forEach(b => b.onclick = () => { mode = b.dataset.k; build(mode); idx = 0; left = steps[0].sec; screen(); });
+  }
+
+  function screen(){
+    m.innerHTML =
+      '<div class="part" id="part"></div><div class="now" id="now"></div>' +
+      '<div class="clock" id="clock"></div><div class="bar"><i id="bar"></i></div>' +
+      '<div class="meta"><span id="pos"></span><span id="rem"></span></div>' +
+      '<div class="next" id="next"></div><div class="list" id="list"></div>' +
+      '<div class="ctrls"><button class="c" id="back">Back</button><button class="c go" id="go">Start</button><button class="c" id="skip">Skip</button></div>';
+    const L = $('#list'); let html = '', lastPart = '';
+    steps.forEach((s, i) => { if(s.gap) return; if(s.part !== lastPart){ html += '<div class="h">' + esc(s.part) + '</div>'; lastPart = s.part; } html += '<div data-i="' + i + '"><span>' + esc(s.name) + '</span><span>' + fmt(s.sec) + '</span></div>'; });
+    L.innerHTML = html;
+    L.querySelectorAll('[data-i]').forEach(r => r.onclick = () => { jump(+r.dataset.i - (steps[+r.dataset.i - 1] && steps[+r.dataset.i - 1].gap ? 1 : 0)); });
+    $('#go').onclick = toggle; $('#skip').onclick = () => jump(nextReal(idx)); $('#back').onclick = () => jump(prevReal(idx));
+    paint();
+  }
+  // start of the movement block (its "get ready" if it has one) that contains step i
+  function blockStart(i){ return (steps[i] && !steps[i].gap && steps[i - 1] && steps[i - 1].gap) ? i - 1 : i; }
+  // Skip: go to the next movement's "get ready"
+  function nextReal(i){ let j = i + 1; if(steps[i] && steps[i].gap) j = i + 2; return j >= steps.length ? steps.length : blockStart(j); }
+  // Back: restart this movement, or if it just started, go to the one before
+  function prevReal(i){
+    const b = blockStart(i);
+    const started = (i !== b) || (left < steps[i].sec - 2);
+    if(started && i !== b) return b;
+    if(started) return b;
+    return b > 0 ? blockStart(b - 1) : 0;
+  }
+  function jump(i){
+    if(i >= steps.length){ finish(); return; }
+    idx = Math.max(0, i); left = steps[idx].sec; last = performance.now(); paint();
+  }
+  function toggle(){
+    if(running){ running = false; clearInterval(tick); lock(false); }
+    else { if(idx >= steps.length) return; running = true; last = performance.now(); beep(660, .12); tick = setInterval(loop, 200); lock(true); }
+    paint();
+  }
+  function loop(){
+    const t = performance.now(), dt = (t - last) / 1000; last = t;
+    const before = Math.ceil(left); left -= dt; const after = Math.ceil(left);
+    if(after !== before && after <= 3 && after >= 1) beep(steps[idx].gap ? 520 : 440, .1);
+    if(left <= 0){
+      const was = steps[idx]; idx++;
+      if(idx >= steps.length){ finish(); return; }
+      left = steps[idx].sec;
+      if(!steps[idx].gap){ beep(880, .35); vib([120, 60, 120]); } else if(!was.gap){ beep(700, .2); vib(80); }
+    }
+    paint();
+  }
+  function finish(){
+    running = false; clearInterval(tick); lock(false); beep(880, .25); setTimeout(() => beep(1100, .5), 300); vib([200, 100, 200, 100, 300]);
+    m.innerHTML = '<div class="part">' + esc(D.title) + '</div><div class="now">Done. Nice work.</div><p class="tip" style="font-size:15px;text-align:left">Go back to the app and check off your card.</p><div class="ctrls" style="grid-template-columns:1fr"><button class="c go" id="again">Start over</button></div>';
+    $('#again').onclick = pick;
+  }
+  function paint(){
+    const s = steps[idx]; if(!s) return;
+    $('#part').textContent = s.gap ? 'Get ready' : s.part;
+    $('#now').textContent = s.gap ? 'Next: ' + s.name : s.name;
+    const c = $('#clock'); c.textContent = fmt(left); c.className = 'clock' + (s.gap ? ' gap' : '');
+    $('#bar').style.width = (100 * (1 - left / s.sec)) + '%';
+    const real = steps.filter(x => !x.gap), ri = real.indexOf(s.gap ? steps[idx + 1] : s);
+    $('#pos').textContent = 'Movement ' + (ri + 1) + ' of ' + real.length;
+    $('#rem').textContent = fmt(remaining()) + ' left';
+    let n = null; for(let j = idx + 1; j < steps.length; j++) if(!steps[j].gap && steps[j] !== (s.gap ? steps[idx + 1] : null)){ n = steps[j]; break; }
+    $('#next').innerHTML = '<span>UP NEXT</span>' + (n ? esc(n.name) + ' · ' + fmt(n.sec) : 'Finish');
+    $('#go').textContent = running ? 'Pause' : (left < s.sec ? 'Resume' : 'Start');
+    $('#list').querySelectorAll('[data-i]').forEach(r => { const i = +r.dataset.i; r.className = i === idx || (s.gap && i === idx + 1) ? 'cur' : (i < idx ? 'done' : ''); });
+    const cur = $('#list .cur'); if(cur && running){ const L = $('#list'); if(cur.offsetTop < L.scrollTop || cur.offsetTop > L.scrollTop + L.clientHeight - 30) L.scrollTop = cur.offsetTop - 40; }
+  }
+
+  fetch('p/' + id + '.json', { cache: 'no-cache' }).then(r => { if(!r.ok) throw 0; return r.json(); })
+    .then(d => { D = d; document.title = d.title + ' · BODYBOX Timer'; pick(); })
+    .catch(() => { $('#msg').textContent = 'That timer could not be found.'; });
+})();
+</script>
+</body>
+</html>

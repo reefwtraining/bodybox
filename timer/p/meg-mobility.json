@@ -1,0 +1,33 @@
+{
+  "title": "Stretch + Mobility",
+  "who": "Meg",
+  "gap": 5,
+  "modes": {"full": "Full · about 45 min", "short": "Short · Parts 1 + 3 · about 30 min"},
+  "parts": [
+    {"name": "Part 1 · Loosen Up", "modes": ["full","short"], "steps": [
+      ["Foam Roll: Quads", 60],
+      ["Foam Roll: Adductors (left)", 45], ["Foam Roll: Adductors (right)", 45],
+      ["Foam Roll: Glutes (left)", 45], ["Foam Roll: Glutes (right)", 45],
+      ["Foam Roll: Upper Back", 60],
+      ["Foam Roll: Lats (left)", 45], ["Foam Roll: Lats (right)", 45],
+      ["Foam Roll: Calves (left)", 45], ["Foam Roll: Calves (right)", 45]
+    ]},
+    {"name": "Part 2 · Mobility", "modes": ["full"], "rounds": 2, "steps": [
+      ["Ankle Wall Rocks (left)", 45], ["Ankle Wall Rocks (right)", 45],
+      ["Cossack Squats, slow", 60],
+      ["90/90 Hip Switches", 60],
+      ["Thoracic Open Books (left)", 45], ["Thoracic Open Books (right)", 45],
+      ["PVC or Band Pass-Throughs", 45],
+      ["Deep Squat Pries (hold a post)", 60]
+    ]},
+    {"name": "Part 3 · Long Holds", "modes": ["full","short"], "steps": [
+      ["Couch Stretch (left)", 120], ["Couch Stretch (right)", 120],
+      ["Deep Squat Hold", 120],
+      ["Pigeon (left)", 90], ["Pigeon (right)", 90],
+      ["Frog Stretch", 90],
+      ["Lat Stretch (left)", 90], ["Lat Stretch (right)", 90],
+      ["Banded Overhead Shoulder Stretch (left)", 60], ["Banded Overhead Shoulder Stretch (right)", 60],
+      ["Child's Pose, arms long", 120]
+    ]}
+  ]
+}
