@@ -1,0 +1,42 @@
+{
+ "title": "Hip + Adductor Strength B",
+ "who": "Anthony",
+ "gap": 5,
+ "parts": [
+  {
+   "name": "3 Rounds",
+   "steps": [
+    [
+     "Short Copenhagen Plank, knee on a bench (left)",
+     25
+    ],
+    [
+     "Short Copenhagen Plank, knee on a bench (right)",
+     25
+    ],
+    [
+     "Single-Leg Glute Bridge, 8 reps (left)",
+     35
+    ],
+    [
+     "Single-Leg Glute Bridge, 8 reps (right)",
+     35
+    ],
+    [
+     "10 Banded Monster Walks forward + 10 back",
+     50
+    ],
+    [
+     "8 Goblet Box Squats, 3 sec pause, 53 lb",
+     60
+    ],
+    [
+     "Rest",
+     60,
+     "rest"
+    ]
+   ],
+   "rounds": 3
+  }
+ ]
+}

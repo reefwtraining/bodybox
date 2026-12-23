@@ -1,0 +1,30 @@
+{
+ "title": "Toes to Bar Foundation",
+ "who": "Anthony",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "3 Rounds",
+   "steps": [
+    [
+     "Active Hang, shoulders down",
+     20
+    ],
+    [
+     "6 Strict Hanging Knee Raises",
+     30
+    ],
+    [
+     "Hollow Hold",
+     20
+    ],
+    [
+     "Rest",
+     60,
+     "rest"
+    ]
+   ],
+   "rounds": 3
+  }
+ ]
+}

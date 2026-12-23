@@ -1,0 +1,42 @@
+{
+ "title": "Hip + Adductor Strength A",
+ "who": "Anthony",
+ "gap": 5,
+ "parts": [
+  {
+   "name": "3 Rounds",
+   "steps": [
+    [
+     "Short Copenhagen Plank, knee on a bench (left)",
+     20
+    ],
+    [
+     "Short Copenhagen Plank, knee on a bench (right)",
+     20
+    ],
+    [
+     "10/10 Banded Lateral Walks",
+     45
+    ],
+    [
+     "10 Banded Goblet Box Squats, 35-53 lb",
+     50
+    ],
+    [
+     "Side-Lying Hip Abduction, 10 slow (left)",
+     35
+    ],
+    [
+     "Side-Lying Hip Abduction, 10 slow (right)",
+     35
+    ],
+    [
+     "Rest",
+     60,
+     "rest"
+    ]
+   ],
+   "rounds": 3
+  }
+ ]
+}
