@@ -1,0 +1,102 @@
+{
+ "title": "2 Rounds x 5 Stations",
+ "who": "Rebuilt class",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Round 1 \u00b7 4:00 each",
+   "steps": [
+    [
+     "Station 1 \u00b7 Max Cal Bike",
+     240
+    ],
+    [
+     "Move to the next station",
+     60,
+     "rest"
+    ],
+    [
+     "Station 2 \u00b7 DB Thrusters + KB Swings",
+     240
+    ],
+    [
+     "Move to the next station",
+     60,
+     "rest"
+    ],
+    [
+     "Station 3 \u00b7 Max Cal Row",
+     240
+    ],
+    [
+     "Move to the next station",
+     60,
+     "rest"
+    ],
+    [
+     "Station 4 \u00b7 Devil Press + Box",
+     240
+    ],
+    [
+     "Move to the next station",
+     60,
+     "rest"
+    ],
+    [
+     "Station 5 \u00b7 Hollow Rocks + Sit-Ups",
+     240
+    ]
+   ]
+  },
+  {
+   "name": "Round 2 \u00b7 2:00 each",
+   "steps": [
+    [
+     "Rest before Round 2",
+     60,
+     "rest"
+    ],
+    [
+     "Station 1 \u00b7 Max Cal Bike",
+     120
+    ],
+    [
+     "Move to the next station (sprint)",
+     45,
+     "rest"
+    ],
+    [
+     "Station 2 \u00b7 DB Thrusters + KB Swings",
+     120
+    ],
+    [
+     "Move to the next station (sprint)",
+     45,
+     "rest"
+    ],
+    [
+     "Station 3 \u00b7 Max Cal Row",
+     120
+    ],
+    [
+     "Move to the next station (sprint)",
+     45,
+     "rest"
+    ],
+    [
+     "Station 4 \u00b7 Devil Press + Box",
+     120
+    ],
+    [
+     "Move to the next station (sprint)",
+     45,
+     "rest"
+    ],
+    [
+     "Station 5 \u00b7 Hollow Rocks + Sit-Ups",
+     120
+    ]
+   ]
+  }
+ ]
+}
