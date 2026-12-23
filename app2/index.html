@@ -1369,12 +1369,26 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     const lab = /^(go|work)$/i.test(s.label||'') ? 'Go' : (s.label||'Go');
     return (last ? (s.unit==='Minute' ? 'Last minute. ' : 'Last round. ') : '') + lab;
   }
+  /* Dec 23 (Reef): iPhone can ignore the wake lock and auto-lock mid-recording (the Dec 21 video froze at 3:29). Backup: a tiny silent video looping
+     on the page keeps the screen awake, and the wake lock is asked for again whenever the app comes back to the front. */
+  let lockWanted = false, nsVid = null;
+  const NS_SRC = 'data:video/mp4;base64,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bWU9MSB0cmVsbGlzPTAgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9MCB0aHJlYWRzPTEgbG9va2FoZWFkX3RocmVhZHM9MSBzbGljZWRfdGhyZWFkcz0wIG5yPTAgZGVjaW1hdGU9MSBpbnRlcmxhY2VkPTAgYmx1cmF5X2NvbXBhdD0wIHN0aXRjaGFibGU9MSBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWluPTEgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD0xMCByYz1jcmYgbWJ0cmVlPTEgY3JmPTUxLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAANZYiEN///w9FAAEBH4AEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHAAAABUGaIEdQARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAc=';
+  function nsPlay(on){
+    try{
+      if(on){ if(!nsVid){ nsVid = document.createElement('video'); nsVid.setAttribute('playsinline', ''); nsVid.setAttribute('muted', ''); nsVid.muted = true; nsVid.loop = true; nsVid.src = NS_SRC;
+          nsVid.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none;left:0;bottom:0;z-index:-1'; document.body.appendChild(nsVid); }
+        const pr = nsVid.play(); if(pr && pr.catch) pr.catch(() => {}); }
+      else if(nsVid){ nsVid.pause(); }
+    }catch(e){}
+  }
   async function lock(on){
+    lockWanted = !!on; nsPlay(on);
     try{
       if(on && 'wakeLock' in navigator){ wake = await navigator.wakeLock.request('screen'); }
       else if(!on && wake){ await wake.release(); wake = null; }
     }catch(e){}
   }
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && lockWanted){ wake = null; lock(true); } });
   function openTimer(title, parts){
     T.segs = buildSegments(parts); T.title = title; T.total = T.segs.reduce((a,s)=>a+s.secs,0);
     reset(); $('timer').hidden = false; document.body.style.overflow='hidden';
@@ -1653,6 +1667,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
   /* ---------- live record, WODProof style: full-screen camera, clock on screen, 10-second countdown on Record, tap to count rounds (Reef, Nov 16) ---------- */
   const LV = { stream:null, facing:'environment', vid:null, raf:0, rec:null, chunks:[], t0:null, W:0, H:0, actx:null, beeps:{}, mime:'', ext:'mp4', mode:'fortime', rounds:0, lastSeg:-1,
     f:{ cap:0, amrap:12, every:60, emr:10, work:20, rest:10, ir:8 } };
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState !== 'visible' && LV.rec) LV.slept = true; });
   const LVM = [['fortime','For Time'],['amrap','AMRAP'],['emom','EMOM'],['tabata','Tabata'],['intervals','Intervals']];
   function lvSegs(){
     const f = LV.f, M = LV.mode; let segs = null;
@@ -1860,10 +1875,10 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
       rec.onstop = () => {
         VC.out = new Blob(LV.chunks, { type: LV.mime || ('video/'+LV.ext) }); VC.outExt = LV.ext; if(LV.rounds) YT.title += ' · '+LV.rounds+' rounds'; LV.rec = null; LV.t0 = null; LV.beeps = {}; LV.lastSeg = -1; lock(false); lvStopCam(); lvUi(false);
         const ov = $('vcOut'); if(ov.src) URL.revokeObjectURL(ov.src); ov.src = URL.createObjectURL(VC.out);
-        $('vcDoneMsg').textContent = 'Done'+(LV.rounds ? ' · '+LV.rounds+' rounds counted' : '')+'. Watch it back, then tap Save video. ('+(VC.out.size/1048576).toFixed(1)+' MB)';
+        $('vcDoneMsg').textContent = 'Done'+(LV.rounds ? ' · '+LV.rounds+' rounds counted' : '')+'. Watch it back, then tap Save video. ('+(VC.out.size/1048576).toFixed(1)+' MB)'+(LV.slept ? ' Heads up: the screen locked or the app left the front while recording, so part of the video may be frozen. Set Auto-Lock to Never next time.' : '');
         vcShow('vcDone'); ytPaint();
       };
-      YT.title = 'BODYBOX · '+$('vcLChip').textContent+' · '+VC.date; $('ytTitle').value = ''; LV.rec = rec; LV.beeps = {}; LV.lastSeg = -1; LV.rounds = 0; rec.start(LV.ext === 'mp4' ? undefined : 1000); /* Dec 23: MP4 in one piece so the saved video has a real length */ LV.t0 = performance.now(); lock(true); lvUi(true);
+      YT.title = 'BODYBOX · '+$('vcLChip').textContent+' · '+VC.date; $('ytTitle').value = ''; LV.rec = rec; LV.beeps = {}; LV.lastSeg = -1; LV.rounds = 0; LV.slept = false; rec.start(LV.ext === 'mp4' ? undefined : 1000); /* Dec 23: MP4 in one piece so the saved video has a real length */ LV.t0 = performance.now(); lock(true); lvUi(true);
     } else { try{ LV.rec.stop(); }catch(e){} }
   };
 
