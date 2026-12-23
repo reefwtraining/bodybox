@@ -554,6 +554,7 @@ textarea.notein{width:100%;min-height:84px;font:inherit;font-size:16px;backgroun
 .lv-ic{width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px;cursor:pointer}
 .lv-chip{font:700 13px "JetBrains Mono",ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;background:#C8102E;padding:7px 12px;border-radius:999px}
 .lv-tap{position:absolute;inset:70px 0 130px;z-index:2}
+.lv-ready{margin:0;color:#fff;font-size:22px;font-weight:800;line-height:1.2;text-shadow:0 1px 6px rgba(0,0,0,.8)}.lv-ready span{display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#ff4d5e;font-weight:700;margin-bottom:2px}.lv-ready small{display:block;font-size:13px;font-weight:500;color:#ddd;margin-top:2px}
 .lv-set{position:absolute;left:0;right:0;bottom:118px;z-index:3;padding:12px 14px 4px;background:linear-gradient(transparent,rgba(0,0,0,.75) 30%);display:grid;gap:10px}
 .lv-modes{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .lv-modes button{flex:0 0 auto;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.4);color:#fff;border-radius:999px;padding:9px 14px;font:700 13px "Barlow",Arial,sans-serif;text-transform:uppercase;letter-spacing:.5px;cursor:pointer}
@@ -952,6 +953,7 @@ Rest 2:00"></textarea></label>
    <div class="lv-top"><button class="lv-ic" id="vcLBack" type="button" aria-label="Close">&#10005;</button><span class="lv-chip" id="vcLChip">For Time</span><button class="lv-ic" id="vcLFlip" type="button" aria-label="Flip camera">&#8634;</button></div>
    <div class="lv-tap" id="vcLTap"></div>
    <div class="lv-set" id="vcLSet">
+    <p class="lv-ready" id="vcLReady"></p>
     <div class="lv-modes" id="vcLModes"></div>
     <div class="lv-fields" id="vcLFields"></div>
     <p class="lv-msg" id="vcLMsg">Starting the camera…</p>
@@ -1630,7 +1632,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
         if(!rv.paused && !rv.ended) frameLoop = rv.requestVideoFrameCallback ? rv.requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
       };
       rv.onended = () => { draw(); setTimeout(() => { if(rec.state!=='inactive') rec.stop(); }, 250); };
-      rec.start(1000);
+      rec.start(ext === 'mp4' ? undefined : 1000); // Dec 23: iPhone MP4s recorded in 1-sec pieces saved a broken length (1,988 hrs); MP4 records in one piece now
       await rv.play();
       tick();
       await stopped;
@@ -1659,8 +1661,8 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     else if(M === 'emom'){ segs = []; for(let r=1;r<=Math.max(1,f.emr);r++) segs.push({ secs: Math.max(5,f.every), label: (f.every===60?'EMOM':'Every '+fmt(f.every)), kind:'work', up:false, unit:'Round', round:r, of:f.emr }); }
     else if(M === 'tabata' || M === 'intervals'){ const w = M==='tabata'?20:Math.max(5,f.work), rs = M==='tabata'?10:Math.max(0,f.rest), n = M==='tabata'?8:Math.max(1,f.ir); segs = [];
       for(let r=1;r<=n;r++){ segs.push({ secs:w, label:'Work', kind:'work', up:false, unit:'Round', round:r, of:n }); if(rs) segs.push({ secs:rs, label:'Rest', kind:'rest', up:false, unit:'Round', round:r, of:n }); } }
-    else if(M.startsWith('t:')){ const e = D.days[day][M.slice(2)]; segs = buildSegments(e.timer).slice(1); }
-    VC.segs = segs; VC.total = segs ? segs.reduce((a,x)=>a+x.secs,0) : 0; VC.prog = M.startsWith('t:') ? D.programs[M.slice(2)].short : '';
+    else if(LV.opts && LV.opts[M]){ const o = LV.opts[M]; segs = buildSegments(o.parts).slice(1); if(o.parts[0].type === 'fortime' && o.parts[0].nocap) segs = null; }
+    VC.segs = segs; VC.total = segs ? segs.reduce((a,x)=>a+x.secs,0) : 0; VC.prog = (LV.opts && LV.opts[M]) ? LV.opts[M].lab : '';
   }
   function lvFields(){
     const f = LV.f, M = LV.mode, box = $('vcLFields');
@@ -1676,9 +1678,35 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     $('vcLModes').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.lm === M));
     lvSegs(); lvChip();
   }
-  function lvChip(){ const M = LV.mode, lab = (LVM.find(x => x[0]===M) || [0, (D.programs[M.slice(2)]||{}).short || 'Timer'])[1]; $('vcLChip').textContent = lab + (VC.total ? ' · ' + fmt(VC.total) : ''); }
+  function lvChip(){ const M = LV.mode, o = LV.opts && LV.opts[M], lab = o ? o.lab : (LVM.find(x => x[0]===M) || [0, 'Timer'])[1]; const txt = lab + (VC.total ? ' · ' + fmt(VC.total) : (o ? ' · counts up' : '')); $('vcLChip').textContent = txt;
+    const r = $('vcLReady'); if(r) r.innerHTML = '<span>Clock on this video</span>'+esc(txt)+(o && o.first ? '<small>'+esc(o.first)+'</small>' : ''); }
+  /* Dec 23 (Reef): read a timer from a workout card's lines (For Time + cap, AMRAP, EMOM, Every X x N, N x AMRAP with rest) */
+  function lvGuess(name, lines){
+    const L = (lines||[]).map(x => String(x).replace(/^!/, '')), T = L.join(' \n ');
+    const first = (L.find(x => x.trim()) || name).trim(), mmss = (m, s2) => (+m)*60 + (+(s2||0));
+    let m;
+    if((m = T.match(/(\d+)\s*(?:x|sets of:?)\s*(\d+):?(\d\d)?\s*(?:min(?:ute)?s?)?\s*AMRAP[^\n]*?(\d+):(\d\d)\s*rest/i))) return [{ type:'intervals', name, rounds:+m[1], work:mmss(m[2], m[3]), rest:mmss(m[4], m[5]), labels:['AMRAP'] }];
+    if((m = T.match(/(\d+)\s*sets of:?[\s\S]*?(\d+)\s*min(?:ute)?s?\s*AMRAP[\s\S]*?rest\s*(\d+)(?::(\d\d))?\s*(min|sec)?/i))) return [{ type:'intervals', name, rounds:+m[1], work:+m[2]*60, rest:(m[5] && /sec/i.test(m[5])) ? +m[3] : (m[4] ? mmss(m[3], m[4]) : +m[3]*60), labels:['AMRAP'] }];
+    if((m = T.match(/every\s*(\d+):(\d\d)\s*x\s*(\d+)/i))) return [{ type:'every', name, secs:mmss(m[1], m[2]), rounds:+m[3], label:first }];
+    { const ml = L.map(x => x.match(/^\s*M(\d+)\s*[:\-]\s*(.+)/i)).filter(Boolean), labs = ml.map(x => x[2].trim()), per = ml.length ? Math.max(...ml.map(x => +x[1])) : 0;
+      if((m = T.match(/(\d+)\s*rounds?\s*x\s*EMOM\s*(\d+)?/i))){ const min = +m[1] * (m[2] ? +m[2] : (per || 1)); if(min > 0 && min <= 90) return [{ type:'emom', name, minutes:min, labels:labs }]; }
+      if((m = T.match(/EMOM\s*(?:for\s*)?(\d+)/i))){ const min = +m[1]; if(min > 0 && min <= 90) return [{ type:'emom', name, minutes:min, labels:labs }]; } }
+    if((m = T.match(/(\d+)\s*(?:min(?:ute)?s?)?\s*AMRAP/i)) || (m = T.match(/AMRAP\s*(\d+)/i))) return [{ type:'amrap', name, minutes:+m[1], label:first }];
+    if((m = T.match(/(?:time\s*cap|cap)\s*:?\s*(\d+):(\d\d)/i))) return [{ type:'fortime', name, cap:Math.max(1, Math.round(mmss(m[1], m[2])/60)), label:first }];
+    if((m = T.match(/(?:time\s*cap|cap)\s*:?\s*(\d+)\s*min/i))) return [{ type:'fortime', name, cap:+m[1], label:first }];
+    return [{ type:'fortime', name, nocap:true, label:first }];
+  }
+  function lvTodayOpts(){
+    const out = [], t = todayStr(), seen = new Set();
+    const add = (key, lab, it) => { if(seen.has(key)) return; seen.add(key); const parts = lvGuess(lab, it.lines); LV.opts[key] = { lab, parts, first: (it.lines||[]).map(x => String(x).replace(/^!/, '')).find(x => x.trim()) || '' }; out.push([key, 'Today · '+lab]); };
+    const isWod = it => it && !it.skip && /workout|wod|amrap|emom|for time/i.test((it.title||it.tag||'') + ' ' + ((it.lines||[])[0]||''));
+    try{ ORDER.forEach(k => { const p = D.programs[k], d = ((MEM[k]||{}).days||{})[t]; if(!p || !d || (p.type === 'class' && !isCoach())) return; (d.parts||[]).forEach((pt, i) => { if(/workout|wod/i.test(pt.tag||'')) add('w:'+k+':'+i, p.short + (d.parts.filter(x => /workout|wod/i.test(x.tag||'')).length > 1 ? ' · '+pt.tag : ''), pt); }); }); }catch(e){}
+    try{ const P = typeof payFor === 'function' ? payFor() : null; if(P && P.items) P.items.filter(it => it.date === t && isWod(it)).forEach(it => add('p:me:'+it.id, 'Your version'+(/workout/i.test(it.title) ? '' : ' · '+it.title.slice(0,30)), it)); }catch(e){}
+    try{ if(isCoach() && IK.data) Object.keys(IK.data).forEach(id => { const a = athById(id), nm = a ? String(a.name).split(' ')[0] : id; (IK.data[id].items||[]).filter(it => it.date === t && isWod(it)).forEach(it => add('p:'+id+':'+it.id, nm+"'s "+(/workout/i.test(it.title) ? 'workout' : it.title.slice(0,30)), it)); }); }catch(e){}
+    return out;
+  }
   function lvModeBtns(){
-    const opts = LVM.slice(); try{ ORDER.forEach(k => { const p = D.programs[k], e = (D.days[day]||{})[k]; if(p && e && e.timer && !(p.type==='class' && !isCoach())) opts.push(['t:'+k, 'Today · '+p.short]); }); }catch(e){}
+    LV.opts = {}; const opts = LVM.slice().concat(lvTodayOpts()); if(!opts.some(o => o[0] === LV.mode)) LV.mode = 'fortime';
     $('vcLModes').innerHTML = opts.map(o => '<button type="button" data-lm="'+esc(o[0])+'">'+esc(o[1])+'</button>').join('');
     $('vcLModes').querySelectorAll('button').forEach(b => b.onclick = () => { if(LV.rec) return; LV.mode = b.dataset.lm; lvFields(); });
     lvFields();
@@ -1814,7 +1842,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
   $('vcLiveGo').onclick = () => {
     if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || !vcSupported()){ $('vcUnsupported').hidden = false; return; }
     const d = new Date(); VC.date = MON[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear(); VC.go = 0;
-    lvModeBtns(); lvUi(false); vcShow('vcLive'); lvStart();
+    LV.mode = 'fortime'; lvModeBtns(); lvUi(false); vcShow('vcLive'); lvStart(); /* Dec 23: always opens on For Time, never the last timer used */
   };
   $('vcLFlip').onclick = () => { if(LV.rec) return; LV.facing = LV.facing === 'user' ? 'environment' : 'user'; lvStart(); };
   $('vcLBack').onclick = () => { if(LV.rec) return; lvStopCam(); vcShow('vcPick'); };
@@ -1835,7 +1863,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
         $('vcDoneMsg').textContent = 'Done'+(LV.rounds ? ' · '+LV.rounds+' rounds counted' : '')+'. Watch it back, then tap Save video. ('+(VC.out.size/1048576).toFixed(1)+' MB)';
         vcShow('vcDone'); ytPaint();
       };
-      YT.title = 'BODYBOX · '+$('vcLChip').textContent+' · '+VC.date; $('ytTitle').value = ''; LV.rec = rec; LV.beeps = {}; LV.lastSeg = -1; LV.rounds = 0; rec.start(1000); LV.t0 = performance.now(); lock(true); lvUi(true);
+      YT.title = 'BODYBOX · '+$('vcLChip').textContent+' · '+VC.date; $('ytTitle').value = ''; LV.rec = rec; LV.beeps = {}; LV.lastSeg = -1; LV.rounds = 0; rec.start(LV.ext === 'mp4' ? undefined : 1000); /* Dec 23: MP4 in one piece so the saved video has a real length */ LV.t0 = performance.now(); lock(true); lvUi(true);
     } else { try{ LV.rec.stop(); }catch(e){} }
   };
 
