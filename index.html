@@ -243,6 +243,13 @@ nav a:hover{color:var(--gold)}
 .track .tb{padding:16px;display:grid;gap:10px;align-content:start}
 .track h3{font-family:var(--display);font-size:28px;text-transform:uppercase;line-height:1;margin:0}
 .track p{margin:0;color:var(--muted);font-size:15px}
+.track .sg b{color:var(--ink,#f4f2ee)}
+.sdl{display:block;text-align:center;border:1px solid var(--line);border-radius:12px;padding:13px;font-weight:700;color:inherit;text-decoration:none}
+.sdl:hover,.sdl:focus-visible{border-color:var(--red)}
+.tl2{margin:4px 0 0;padding:0;list-style:none;counter-reset:n;font-size:15px}
+.tl2 li{counter-increment:n;display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.tl2 li::before{content:counter(n);flex:none;width:20px;color:var(--muted)}
+.tl2 span{margin-left:auto;flex:none;color:var(--muted);font-size:13px}
 .tplay{display:flex;align-items:center;gap:12px}
 .tplay button{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--red);color:#fff;cursor:pointer;display:grid;place-items:center}
 .tplay button[disabled]{background:var(--line);color:var(--muted);cursor:default}
@@ -862,16 +869,20 @@ a.btn{min-height:56px;font-size:19px;padding:0 30px}
   <div class="wrap">
     <span class="label">BODYBOX Music</span>
     <h2>Train to <span>our sound</span></h2>
-    <p class="intro">Original BODYBOX tracks made for the gym. Six new albums just started dropping, plus a 30-second sample of each single below.</p>
+    <p class="intro">Original BODYBOX tracks made for the gym. Six new albums just started dropping. Play the singles, download them and use them on your post.</p>
     <h3 class="mh" id="albums">New albums</h3>
-    <p class="intro">Every artist on the crew has a solo album, and there's one with everybody on it. New songs drop every Thursday through February 4. Members hear them in the BODYBOX Music app.</p>
+    <p class="intro">Every artist on the crew has a solo album, and there's one with everybody on it. Songs with a date drop that day. Members hear the full albums in the BODYBOX Music app.</p>
     <div class="tracks">
       <article class="track">
         <img src="img/album-reef.jpg" alt="Lion at the Door album cover: Reef standing in an open brownstone doorway at sunrise with a golden lion behind him" width="800" height="800" loading="lazy">
         <div class="tb">
           <span class="label">Album · Reef</span>
           <h3>Lion at the Door</h3>
-          <p>The lion, the door, the gold. 12 songs, 5 out now.</p>
+          <p>The lion, the door, the gold.</p>
+          <p class="sg"><b>Single: Through the Door</b><br>1:30 cut. Use it on your post.</p>
+          <div class="tplay" data-src="music/free/through-the-door-sample.mp3"><button type="button" aria-label="Play the single Through the Door"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg></button><span class="tbar"><i></i></span><span class="ttime">1:30</span></div>
+          <a class="sdl" href="music/free/through-the-door-sample.mp3" download="TeamBodyBox Music - Through the Door.mp3">Download the single</a>
+          <ol class="tl2"><li>Heart of a Lion</li><li>Through the Door</li><li>Reefivised</li><li>Picture a World</li><li>Can&#x27;t Let You Go</li><li>Mom&#x27;s Rule<span>Dec 31</span></li><li>The Golden Key<span>Jan 7</span></li><li>The Job Isn&#x27;t Done<span>Jan 7</span></li><li>That&#x27;s My Shirt<span>Jan 21</span></li><li>Dana<span>Jan 21</span></li><li>Brand New Day<span>Jan 28</span></li><li>Good Work<span>Jan 28</span></li></ol>
         </div>
       </article>
       <article class="track">
@@ -879,7 +890,11 @@ a.btn{min-height:56px;font-size:19px;padding:0 30px}
         <div class="tb">
           <span class="label">Album · Coach D</span>
           <h3>Every Station</h3>
-          <p>Smooth soul for every station. 11 songs, 2 out now.</p>
+          <p>Smooth soul for every station.</p>
+          <p class="sg"><b>Single: Believe in What You Build</b><br>1:30 cut. Use it on your post.</p>
+          <div class="tplay" data-src="music/free/believe-in-what-you-build-sample.mp3"><button type="button" aria-label="Play the single Believe in What You Build"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg></button><span class="tbar"><i></i></span><span class="ttime">1:30</span></div>
+          <a class="sdl" href="music/free/believe-in-what-you-build-sample.mp3" download="TeamBodyBox Music - Believe in What You Build.mp3">Download the single</a>
+          <ol class="tl2"><li>No Excuses</li><li>Believe in What You Build</li><li>Breathe In<span>Jan 7</span></li><li>Open Heart<span>Jan 14</span></li><li>One Love, One Sweat<span>Jan 14</span></li><li>On the Clock<span>Jan 14</span></li><li>Show Up, Show Out<span>Jan 14</span></li><li>The One They Go To<span>Jan 21</span></li><li>Rise Again<span>Jan 21</span></li><li>Change Your Lane<span>Feb 4</span></li><li>Almost There<span>Feb 4</span></li></ol>
         </div>
       </article>
       <article class="track">
@@ -887,7 +902,11 @@ a.btn{min-height:56px;font-size:19px;padding:0 30px}
         <div class="tb">
           <span class="label">Album · Big J</span>
           <h3>Steady</h3>
-          <p>Calm, low and steady. 10 songs, 4 out now.</p>
+          <p>Calm, low and steady.</p>
+          <p class="sg"><b>Single: Behind the Desk</b><br>1:30 cut. Use it on your post.</p>
+          <div class="tplay" data-src="music/free/behind-the-desk-sample.mp3"><button type="button" aria-label="Play the single Behind the Desk"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg></button><span class="tbar"><i></i></span><span class="ttime">1:30</span></div>
+          <a class="sdl" href="music/free/behind-the-desk-sample.mp3" download="TeamBodyBox Music - Behind the Desk.mp3">Download the single</a>
+          <ol class="tl2"><li>Backbone</li><li>Behind the Desk</li><li>Been There</li><li>Got Your Back</li><li>Ease In<span>Dec 31</span></li><li>Golden<span>Dec 31</span></li><li>Hold Steady<span>Jan 7</span></li><li>Leave It There<span>Jan 14</span></li><li>First Day<span>Jan 28</span></li><li>Still Here<span>Jan 28</span></li></ol>
         </div>
       </article>
       <article class="track">
@@ -895,7 +914,11 @@ a.btn{min-height:56px;font-size:19px;padding:0 30px}
         <div class="tb">
           <span class="label">Album · Jorge</span>
           <h3>Double Time</h3>
-          <p>Fast flow, all comp. 8 songs, 4 out now.</p>
+          <p>Fast flow, all comp.</p>
+          <p class="sg"><b>Single: Different Kind of Party</b><br>1:30 cut. Use it on your post.</p>
+          <div class="tplay" data-src="music/free/different-kind-of-party-sample.mp3"><button type="button" aria-label="Play the single Different Kind of Party"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg></button><span class="tbar"><i></i></span><span class="ttime">1:30</span></div>
+          <a class="sdl" href="music/free/different-kind-of-party-sample.mp3" download="TeamBodyBox Music - Different Kind of Party.mp3">Download the single</a>
+          <ol class="tl2"><li>Different Kind of Party</li><li>Changes</li><li>Hundred Down</li><li>Obsessed</li><li>The View From Up Here<span>Dec 31</span></li><li>Get Down to Get Up<span>Jan 7</span></li><li>Turn It Out<span>Jan 21</span></li><li>Pull Up to the Work<span>Feb 4</span></li></ol>
         </div>
       </article>
       <article class="track">
@@ -903,7 +926,9 @@ a.btn{min-height:56px;font-size:19px;padding:0 30px}
         <div class="tb">
           <span class="label">Album · Bran-2-Tymes</span>
           <h3>Can I Make It?</h3>
-          <p>The question he asked on day one, answered. 6 songs, 3 out now.</p>
+          <p>The question he asked on day one, answered.</p>
+          <p class="sg"><b>Single coming soon</b></p>
+          <ol class="tl2"><li>Last Heat</li><li>Built Different</li><li>Crown Work</li><li>Rush<span>Dec 31</span></li><li>Break Through<span>Jan 14</span></li><li>Sunset Grind<span>Jan 21</span></li></ol>
         </div>
       </article>
       <article class="track">
@@ -911,7 +936,11 @@ a.btn{min-height:56px;font-size:19px;padding:0 30px}
         <div class="tb">
           <span class="label">Album · Team BodyBox</span>
           <h3>One Heart</h3>
-          <p>The whole crew together. Different gifts, one heart. 15 songs, 9 out now.</p>
+          <p>The whole crew together. Different gifts, one heart.</p>
+          <p class="sg"><b>Single: Body, Mind &amp; Heart</b><br>1:30 cut. Use it on your post.</p>
+          <div class="tplay" data-src="music/free/body-mind-and-heart-sample.mp3"><button type="button" aria-label="Play the single Body, Mind &amp; Heart"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l13-7.5z"/></svg></button><span class="tbar"><i></i></span><span class="ttime">1:30</span></div>
+          <a class="sdl" href="music/free/body-mind-and-heart-sample.mp3" download="TeamBodyBox Music - Body, Mind &amp; Heart.mp3">Download the single</a>
+          <ol class="tl2"><li>Body, Mind &amp; Heart</li><li>No Team Better</li><li>All Heart</li><li>My Turn</li><li>Next Station</li><li>Look Up</li><li>Sweat Like Champagne</li><li>Can&#x27;t Let You Go (Remix)</li><li>Sweat and Love</li><li>Garage Days<span>Dec 31</span></li><li>Leave No Doubt<span>Jan 7</span></li><li>The BodyBox Way<span>Jan 28</span></li><li>Show Up for You<span>Jan 28</span></li><li>Back Then<span>Feb 4</span></li><li>All In<span>Feb 4</span></li></ol>
         </div>
       </article>
     </div>
@@ -1296,10 +1325,10 @@ a.btn{min-height:56px;font-size:19px;padding:0 30px}
   let cur=null;
   document.querySelectorAll('.tplay[data-src]').forEach(el => {
     const src=el.dataset.src, b=el.querySelector('button'), bar=el.querySelector('.tbar i'), t=el.querySelector('.ttime'); if(!src||!b) return;
-    const a=new Audio(); a.preload='none'; a.src=src;
+    const a=new Audio(); a.preload='none'; a.src=src; const len=t?t.textContent:'';
     const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
     a.addEventListener('timeupdate',()=>{ if(a.duration){ bar.style.width=(a.currentTime/a.duration*100)+'%'; if(t) t.textContent=fmt(a.duration-a.currentTime);} });
-    a.addEventListener('ended',()=>{ b.innerHTML=PLAY; bar.style.width='0'; if(t) t.textContent='0:30'; });
+    a.addEventListener('ended',()=>{ b.innerHTML=PLAY; bar.style.width='0'; if(t) t.textContent=len; });
     b.addEventListener('click',()=>{ if(a.paused){ if(cur&&cur!==a) cur.pause(); cur=a; a.play().catch(()=>{}); b.innerHTML=PAUSE; b.setAttribute('aria-label','Pause sample'); } else { a.pause(); b.innerHTML=PLAY; b.setAttribute('aria-label','Play sample'); } });
     a.addEventListener('pause',()=>{ b.innerHTML=PLAY; });
   });
