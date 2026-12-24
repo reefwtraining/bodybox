@@ -121,6 +121,7 @@ h3{font:700 13px var(--cond);letter-spacing:.12em;text-transform:uppercase;color
 .wcard .pt{display:grid;gap:1px}
 .wcard .tg{font:700 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--red2)}
 .wcard .ln{color:#D9D5CD;white-space:pre-wrap;word-break:break-word}
+.tmb{display:block;text-align:center;background:#c8102e;color:#fff !important;font-weight:800;letter-spacing:1px;padding:10px 12px;border-radius:10px;text-decoration:none !important;margin:6px 0 8px;font-size:14px}.tmb.sm{display:inline-block;padding:3px 8px;font-size:11px;margin:2px 0 4px;border-radius:6px}
 .wcard .ln.h{font-weight:700;color:var(--chalk)}.wcard .ln.r{color:var(--muted)}.wcard .ln.sc{color:var(--gold)}
 .wcard .more{color:var(--muted);font-size:12px}
 .cempty{color:var(--muted);font-size:13px;padding:14px 10px}
@@ -430,6 +431,10 @@ async function loadNotes(dates){
 }
 const lineCls = l => /^!/.test(l) ? 'h' : /^rest\b/i.test(l) ? 'r' : /^score\b/i.test(l) ? 'sc' : '';
 const lineTxt = l => l.replace(/^!/, '');
+const TMRE = /^Timer:\s*(https?:\/\/\S+)/i;
+const tmLink = l => { const m = String(l).trim().match(TMRE); return m ? '<a class="tmb" href="'+esc(m[1])+'" target="_blank" rel="noopener">&#9654;&nbsp; Start timer</a>' : null; };
+const calLn = l => TMRE.test(String(l).trim()) ? '<span class="tmb sm">&#9654; Timer</span>' : '<span class="ln '+lineCls(l)+'">'+esc(lineTxt(l))+'</span>';
+const dayLn = l => tmLink(l) || '<span class="ln '+lineCls(l)+'">'+esc(lineTxt(l))+'</span>';
 function entryOf(track, ds){ const p = CAL.mem && CAL.mem[track]; return p && p.days ? p.days[ds] : null; }
 function renderCal(){
   if(!CAL.mon) CAL.mon = mondayOf(today());
@@ -439,7 +444,7 @@ function renderCal(){
   const tn = (TRACKS.find(t => t[0] === CAL.track) || [])[1];
   const wkLabel = fmtD(days[0]) + ' – ' + fmtD(days[6]);
   const card = ds => { const e = entryOf(CAL.track, ds); if(!e) return '<div class="cempty">Nothing programmed</div>';
-    const parts = (e.parts||[]).map(p => '<div class="pt"><span class="tg">'+esc(p.tag||'')+'</span>'+(p.lines||[]).slice(0, 9).map(l => '<span class="ln '+lineCls(l)+'">'+esc(lineTxt(l))+'</span>').join('')+((p.lines||[]).length > 9 ? '<span class="more">+ '+((p.lines.length)-9)+' more lines</span>' : '')+'</div>').join('');
+    const parts = (e.parts||[]).map(p => '<div class="pt"><span class="tg">'+esc(p.tag||'')+'</span>'+(p.lines||[]).slice(0, 9).map(calLn).join('')+((p.lines||[]).length > 9 ? '<span class="more">+ '+((p.lines.length)-9)+' more lines</span>' : '')+'</div>').join('');
     return '<button type="button" class="wcard" data-open="'+ds+'"><span class="wt">'+esc(e.title || e.focus || tn)+'</span>'+parts+'</button>'; };
   $('#view').innerHTML = '<h2>Calendar</h2><p class="note">The week\'s programming for each track, the same as athletes see in the app. Click a day to open the full card'+(IS_COACH ? ' with athlete and coach notes.' : ' with athlete notes.')+' Programming changes go through Coach Reef.</p>'+
     '<div class="calbar"><div class="tracks">'+TRACKS.map(t => '<button type="button" data-track="'+t[0]+'" aria-pressed="'+(CAL.track === t[0])+'">'+t[1]+'</button>').join('')+'</div>'+
@@ -461,7 +466,7 @@ async function openDay(ds){
   const [y,mo,d] = ds.split('-').map(Number), dl = new Date(y, mo-1, d).toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' });
   const tmr = (e.timer||[]).map(t => esc(t.name || '') + (t.type ? ' · '+esc(t.type) : '') + (t.rounds ? ' · '+t.rounds+' rounds' : '') + (t.work ? ' · :'+t.work+' on' : '') + (t.rest ? ' / :'+t.rest+' off' : '')).join('<br>');
   m.querySelector('.box').innerHTML = '<div><span class="label">'+esc(tn)+' · '+esc(dl)+'</span><h2>'+esc(e.title || tn)+'</h2></div>'+
-    (e.parts||[]).map(p => '<div class="pt"><span class="tg">'+esc(p.tag||'')+'</span>'+(p.lines||[]).map(l => '<span class="ln '+lineCls(l)+'">'+esc(lineTxt(l))+'</span>').join('')+'</div>').join('')+
+    (e.parts||[]).map(p => '<div class="pt"><span class="tg">'+esc(p.tag||'')+'</span>'+(p.lines||[]).map(dayLn).join('')+'</div>').join('')+
     (tmr ? '<div class="tmr"><span class="label">Timer</span><br>'+tmr+'</div>' : '')+
     (an.length ? '<div class="nbox"><h4>Athlete notes</h4>'+an.map(x => '<div><b>'+esc(x.t)+'</b><div style="white-space:pre-wrap">'+esc(x.a)+'</div></div>').join('')+'</div>' : '')+
     (IS_COACH && cn.length ? '<div class="nbox co"><h4>Coach notes</h4>'+cn.map(x => '<div><b>'+esc(x.t)+'</b><div style="white-space:pre-wrap">'+esc(x.c)+'</div></div>').join('')+'</div>' : '')+
@@ -568,7 +573,7 @@ function adWeights(t, lift){
   const out = []; t.replace(/(\d{2,3}(?:\s*\/\s*\d{2,3})*)\s?%/g, (m, g) => { out.push(g.split('/').map(x => gw(gm * parseFloat(x) / 100)).join('/')); return m; });
   return out.length ? ' <span class="wt">'+esc(out.join(', '))+' '+unit+'</span>' : '';
 }
-const adLine = (l, lift) => { const t = String(l);
+const adLine = (l, lift) => { const t = String(l); const tl = tmLink(t); if(tl) return tl;
   if(/^\?/.test(t.trim())){ const qp = t.trim().slice(1).split('|').map(x => x.trim()), q = qp[0] || '', ans = ((AD.qa||{})[AD.ds+'|'+q.slice(0, 80)]||{}).a;
     return '<span class="ln ask"><b>Asked:</b> '+esc(q)+' <span class="'+(ans ? 'ans' : 'noans')+'">'+(ans ? esc(ans) : 'No answer yet')+'</span></span>'; } if(/^\*/.test(t.trim())) return '<span class="ln tip">'+esc(t.trim().replace(/^\*\s*/,''))+'</span>';
   return '<span class="ln '+(/:\s*$/.test(t.trim()) && t.trim().length <= 60 ? 'h' : lineCls(t))+'">'+esc(lineTxt(t))+adWeights(t, lift)+'</span>'; };
