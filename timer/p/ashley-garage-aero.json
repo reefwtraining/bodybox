@@ -1,0 +1,54 @@
+{
+ "title": "Aerobic 3 x 8:00 \u00b7 Garage",
+ "who": "Ashley",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Piece 1 \u00b7 KB Swings, Squats, Climbers",
+   "steps": [
+    [
+     "8:00 AMRAP, easy pace",
+     480
+    ]
+   ]
+  },
+  {
+   "name": "Walk",
+   "steps": [
+    [
+     "Easy walk",
+     60,
+     "rest"
+    ]
+   ]
+  },
+  {
+   "name": "Piece 2 \u00b7 Lunges, Sit-Ups, Jacks",
+   "steps": [
+    [
+     "8:00 AMRAP, easy pace",
+     480
+    ]
+   ]
+  },
+  {
+   "name": "Walk",
+   "steps": [
+    [
+     "Easy walk",
+     60,
+     "rest"
+    ]
+   ]
+  },
+  {
+   "name": "Piece 3 \u00b7 Cable Rows, Bridges, Jog",
+   "steps": [
+    [
+     "8:00 AMRAP, easy pace",
+     480
+    ]
+   ]
+  }
+ ]
+}
