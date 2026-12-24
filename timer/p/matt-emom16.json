@@ -1,0 +1,29 @@
+{
+ "title": "Bodyweight EMOM 16",
+ "who": "Matt",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "EMOM 16 \u00b7 4 Rounds",
+   "rounds": 4,
+   "steps": [
+    [
+     "10 Burpees",
+     60
+    ],
+    [
+     "15 Air Squats",
+     60
+    ],
+    [
+     "12 Push-Ups",
+     60
+    ],
+    [
+     "15 Sit-Ups",
+     60
+    ]
+   ]
+  }
+ ]
+}

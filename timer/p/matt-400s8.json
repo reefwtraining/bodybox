@@ -1,0 +1,99 @@
+{
+ "title": "Run Intervals \u00b7 8 x 400m",
+ "who": "Matt",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Easy Jog",
+   "steps": [
+    [
+     "Easy jog",
+     600,
+     "rest"
+    ]
+   ]
+  },
+  {
+   "name": "8 x 400m",
+   "steps": [
+    [
+     "400m hard 1 of 8",
+     105
+    ],
+    [
+     "Walk or easy jog",
+     90,
+     "rest"
+    ],
+    [
+     "400m hard 2 of 8",
+     105
+    ],
+    [
+     "Walk or easy jog",
+     90,
+     "rest"
+    ],
+    [
+     "400m hard 3 of 8",
+     105
+    ],
+    [
+     "Walk or easy jog",
+     90,
+     "rest"
+    ],
+    [
+     "400m hard 4 of 8",
+     105
+    ],
+    [
+     "Walk or easy jog",
+     90,
+     "rest"
+    ],
+    [
+     "400m hard 5 of 8",
+     105
+    ],
+    [
+     "Walk or easy jog",
+     90,
+     "rest"
+    ],
+    [
+     "400m hard 6 of 8",
+     105
+    ],
+    [
+     "Walk or easy jog",
+     90,
+     "rest"
+    ],
+    [
+     "400m hard 7 of 8",
+     105
+    ],
+    [
+     "Walk or easy jog",
+     90,
+     "rest"
+    ],
+    [
+     "400m hard 8 of 8",
+     105
+    ]
+   ]
+  },
+  {
+   "name": "Cool Down",
+   "steps": [
+    [
+     "Easy cool down",
+     600,
+     "rest"
+    ]
+   ]
+  }
+ ]
+}

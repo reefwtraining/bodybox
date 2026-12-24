@@ -1,0 +1,45 @@
+{
+ "title": "Tempo \u00b7 2 x 12:00",
+ "who": "Matt",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Easy",
+   "steps": [
+    [
+     "Easy run",
+     600,
+     "rest"
+    ]
+   ]
+  },
+  {
+   "name": "2 x 12:00 tempo",
+   "steps": [
+    [
+     "Tempo 1 of 2, comfortably hard",
+     720
+    ],
+    [
+     "Easy jog",
+     180,
+     "rest"
+    ],
+    [
+     "Tempo 2 of 2, comfortably hard",
+     720
+    ]
+   ]
+  },
+  {
+   "name": "Cool Down",
+   "steps": [
+    [
+     "Easy cool down",
+     600,
+     "rest"
+    ]
+   ]
+  }
+ ]
+}

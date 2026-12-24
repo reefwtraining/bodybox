@@ -1,0 +1,72 @@
+{
+ "title": "Run Intervals \u00b7 5 x 800m",
+ "who": "Matt",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Easy Jog",
+   "steps": [
+    [
+     "Easy jog",
+     600,
+     "rest"
+    ]
+   ]
+  },
+  {
+   "name": "5 x 800m",
+   "steps": [
+    [
+     "800m hard 1 of 5",
+     210
+    ],
+    [
+     "Walk or easy jog",
+     120,
+     "rest"
+    ],
+    [
+     "800m hard 2 of 5",
+     210
+    ],
+    [
+     "Walk or easy jog",
+     120,
+     "rest"
+    ],
+    [
+     "800m hard 3 of 5",
+     210
+    ],
+    [
+     "Walk or easy jog",
+     120,
+     "rest"
+    ],
+    [
+     "800m hard 4 of 5",
+     210
+    ],
+    [
+     "Walk or easy jog",
+     120,
+     "rest"
+    ],
+    [
+     "800m hard 5 of 5",
+     210
+    ]
+   ]
+  },
+  {
+   "name": "Cool Down",
+   "steps": [
+    [
+     "Easy cool down",
+     600,
+     "rest"
+    ]
+   ]
+  }
+ ]
+}

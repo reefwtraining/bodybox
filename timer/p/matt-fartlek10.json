@@ -1,0 +1,117 @@
+{
+ "title": "Fartlek \u00b7 10 x 1:00",
+ "who": "Matt",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Easy",
+   "steps": [
+    [
+     "Easy run",
+     600,
+     "rest"
+    ]
+   ]
+  },
+  {
+   "name": "10 x 1:00 hard / 1:00 easy",
+   "steps": [
+    [
+     "Hard 1 of 10",
+     60
+    ],
+    [
+     "Easy",
+     60,
+     "rest"
+    ],
+    [
+     "Hard 2 of 10",
+     60
+    ],
+    [
+     "Easy",
+     60,
+     "rest"
+    ],
+    [
+     "Hard 3 of 10",
+     60
+    ],
+    [
+     "Easy",
+     60,
+     "rest"
+    ],
+    [
+     "Hard 4 of 10",
+     60
+    ],
+    [
+     "Easy",
+     60,
+     "rest"
+    ],
+    [
+     "Hard 5 of 10",
+     60
+    ],
+    [
+     "Easy",
+     60,
+     "rest"
+    ],
+    [
+     "Hard 6 of 10",
+     60
+    ],
+    [
+     "Easy",
+     60,
+     "rest"
+    ],
+    [
+     "Hard 7 of 10",
+     60
+    ],
+    [
+     "Easy",
+     60,
+     "rest"
+    ],
+    [
+     "Hard 8 of 10",
+     60
+    ],
+    [
+     "Easy",
+     60,
+     "rest"
+    ],
+    [
+     "Hard 9 of 10",
+     60
+    ],
+    [
+     "Easy",
+     60,
+     "rest"
+    ],
+    [
+     "Hard 10 of 10",
+     60
+    ]
+   ]
+  },
+  {
+   "name": "Cool Down",
+   "steps": [
+    [
+     "Easy cool down",
+     600,
+     "rest"
+    ]
+   ]
+  }
+ ]
+}
