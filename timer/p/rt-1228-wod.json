@@ -1,0 +1,34 @@
+{
+ "title": "3 x 5:00 AMRAP",
+ "who": "Rebuilt class",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "3 x 5:00 AMRAP, 1:00 rest",
+   "steps": [
+    [
+     "AMRAP 1 of 3",
+     300
+    ],
+    [
+     "Rest",
+     60,
+     "rest"
+    ],
+    [
+     "AMRAP 2 of 3",
+     300
+    ],
+    [
+     "Rest",
+     60,
+     "rest"
+    ],
+    [
+     "AMRAP 3 of 3",
+     300
+    ]
+   ]
+  }
+ ]
+}

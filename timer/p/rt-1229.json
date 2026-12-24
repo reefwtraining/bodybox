@@ -1,0 +1,102 @@
+{
+ "title": "5 Stations \u00b7 2 Rounds x 3:00",
+ "who": "Rebuilt class",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Round 1 \u00b7 3:00 each",
+   "steps": [
+    [
+     "Station 1 \u00b7 Max Cal Bike",
+     180
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 2 \u00b7 DB Front Squats + Burpees",
+     180
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 3 \u00b7 Max Cal Row",
+     180
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 4 \u00b7 Wall Balls + V-Ups",
+     180
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 5 \u00b7 KB Swings + Box Step-Ups",
+     180
+    ]
+   ]
+  },
+  {
+   "name": "Round 2 \u00b7 3:00 each",
+   "steps": [
+    [
+     "Move to Station 1",
+     90,
+     "rest"
+    ],
+    [
+     "Station 1 \u00b7 Max Cal Bike",
+     180
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 2 \u00b7 DB Front Squats + Burpees",
+     180
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 3 \u00b7 Max Cal Row",
+     180
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 4 \u00b7 Wall Balls + V-Ups",
+     180
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 5 \u00b7 KB Swings + Box Step-Ups",
+     180
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "title": "5 Stations \u00b7 5:00 each",
+ "who": "Rebuilt class",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "5 x 5:00",
+   "steps": [
+    [
+     "Station 1 \u00b7 Bike + Goblet Squats",
+     300
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 2 \u00b7 Row + Alt DB Snatch",
+     300
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 3 \u00b7 Slam Balls + Box Step-Overs",
+     300
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 4 \u00b7 DB Thrusters + Sit-Ups",
+     300
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 5 \u00b7 KB Deadlifts + Push-Ups",
+     300
+    ]
+   ]
+  }
+ ]
+}

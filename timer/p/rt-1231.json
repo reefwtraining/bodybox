@@ -1,0 +1,102 @@
+{
+ "title": "Countdown to 2027 \u00b7 5 Stations",
+ "who": "Rebuilt class",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Round 1 \u00b7 4:00 each",
+   "steps": [
+    [
+     "Station 1 \u00b7 Max Cal Row",
+     240
+    ],
+    [
+     "Move to the next station",
+     60,
+     "rest"
+    ],
+    [
+     "Station 2 \u00b7 DB Hang Clean & Jerks + Lunges",
+     240
+    ],
+    [
+     "Move to the next station",
+     60,
+     "rest"
+    ],
+    [
+     "Station 3 \u00b7 Max Cal Bike",
+     240
+    ],
+    [
+     "Move to the next station",
+     60,
+     "rest"
+    ],
+    [
+     "Station 4 \u00b7 Wall Balls + Box Jumps",
+     240
+    ],
+    [
+     "Move to the next station",
+     60,
+     "rest"
+    ],
+    [
+     "Station 5 \u00b7 Sandbag G2S + Shoulder Taps",
+     240
+    ]
+   ]
+  },
+  {
+   "name": "Round 2 \u00b7 2:00 each",
+   "steps": [
+    [
+     "Move to Station 1",
+     45,
+     "rest"
+    ],
+    [
+     "Station 1 \u00b7 Max Cal Row",
+     120
+    ],
+    [
+     "Move to the next station (sprint)",
+     45,
+     "rest"
+    ],
+    [
+     "Station 2 \u00b7 DB Hang Clean & Jerks + Lunges",
+     120
+    ],
+    [
+     "Move to the next station (sprint)",
+     45,
+     "rest"
+    ],
+    [
+     "Station 3 \u00b7 Max Cal Bike",
+     120
+    ],
+    [
+     "Move to the next station (sprint)",
+     45,
+     "rest"
+    ],
+    [
+     "Station 4 \u00b7 Wall Balls + Box Jumps",
+     120
+    ],
+    [
+     "Move to the next station (sprint)",
+     45,
+     "rest"
+    ],
+    [
+     "Station 5 \u00b7 Sandbag G2S + Shoulder Taps",
+     120
+    ]
+   ]
+  }
+ ]
+}
