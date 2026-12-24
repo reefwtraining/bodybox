@@ -237,9 +237,10 @@ nav a:hover{color:var(--gold)}
 .music h2{font-size:clamp(44px,7vw,80px);text-transform:uppercase;margin:8px 0 10px}
 .music h2 span{color:var(--gold)}
 .tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;margin-top:22px}
-.track{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid}
+.music .mh{font-family:var(--display);font-size:clamp(32px,4vw,44px);text-transform:uppercase;line-height:1;margin:36px 0 8px}
+.track{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;align-content:start}
 .track img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;display:block}
-.track .tb{padding:16px;display:grid;gap:10px}
+.track .tb{padding:16px;display:grid;gap:10px;align-content:start}
 .track h3{font-family:var(--display);font-size:28px;text-transform:uppercase;line-height:1;margin:0}
 .track p{margin:0;color:var(--muted);font-size:15px}
 .tplay{display:flex;align-items:center;gap:12px}
@@ -861,7 +862,60 @@ a.btn{min-height:56px;font-size:19px;padding:0 30px}
   <div class="wrap">
     <span class="label">BODYBOX Music</span>
     <h2>Train to <span>our sound</span></h2>
-    <p class="intro">Original BODYBOX tracks made for the gym. Hear a 30-second sample of each single. Full songs are coming to Spotify, Apple Music and YouTube.</p>
+    <p class="intro">Original BODYBOX tracks made for the gym. Six new albums just started dropping, plus a 30-second sample of each single below.</p>
+    <h3 class="mh" id="albums">New albums</h3>
+    <p class="intro">Every artist on the crew has a solo album, and there's one with everybody on it. New songs drop every Thursday through February 4. Members hear them in the BODYBOX Music app.</p>
+    <div class="tracks">
+      <article class="track">
+        <img src="img/album-reef.jpg" alt="Lion at the Door album cover: Reef standing in an open brownstone doorway at sunrise with a golden lion behind him" width="800" height="800" loading="lazy">
+        <div class="tb">
+          <span class="label">Album · Reef</span>
+          <h3>Lion at the Door</h3>
+          <p>The lion, the door, the gold. 12 songs, 5 out now.</p>
+        </div>
+      </article>
+      <article class="track">
+        <img src="img/album-coachd.jpg" alt="Every Station album cover: Coach D as a train conductor with a boombox in an old station at sunset" width="800" height="800" loading="lazy">
+        <div class="tb">
+          <span class="label">Album · Coach D</span>
+          <h3>Every Station</h3>
+          <p>Smooth soul for every station. 11 songs, 2 out now.</p>
+        </div>
+      </article>
+      <article class="track">
+        <img src="img/album-bigj.jpg" alt="Steady album cover: Big J sitting on a black classic car by the Brooklyn waterfront at night" width="800" height="800" loading="lazy">
+        <div class="tb">
+          <span class="label">Album · Big J</span>
+          <h3>Steady</h3>
+          <p>Calm, low and steady. 10 songs, 4 out now.</p>
+        </div>
+      </article>
+      <article class="track">
+        <img src="img/album-george.jpg" alt="Double Time album cover: Jorge on a rooftop at dawn with a stopwatch and a disco ball" width="800" height="800" loading="lazy">
+        <div class="tb">
+          <span class="label">Album · Jorge</span>
+          <h3>Double Time</h3>
+          <p>Fast flow, all comp. 8 songs, 4 out now.</p>
+        </div>
+      </article>
+      <article class="track">
+        <img src="img/album-bran.jpg" alt="Can I Make It? album cover: Bran-2-Tymes holding a boy's hand on a subway platform" width="800" height="800" loading="lazy">
+        <div class="tb">
+          <span class="label">Album · Bran-2-Tymes</span>
+          <h3>Can I Make It?</h3>
+          <p>The question he asked on day one, answered. 6 songs, 3 out now.</p>
+        </div>
+      </article>
+      <article class="track">
+        <img src="img/album-crew.jpg" alt="One Heart album cover: The five-man crew arm in arm on a rooftop at sunset" width="800" height="800" loading="lazy">
+        <div class="tb">
+          <span class="label">Album · Team BodyBox</span>
+          <h3>One Heart</h3>
+          <p>The whole crew together. Different gifts, one heart. 15 songs, 9 out now.</p>
+        </div>
+      </article>
+    </div>
+    <h3 class="mh">Singles</h3>
     <div class="tracks">
       <article class="track">
         <img src="img/music-hwlp.jpg" alt="Heavy Weights, Light Plates single cover: a loaded barbell under a red light with chalk in the air" width="800" height="800" loading="lazy">
