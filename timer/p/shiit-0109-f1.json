@@ -1,0 +1,43 @@
+{
+ "title": "F1. Engine: High Knees",
+ "who": "S.H.I.I.T",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "2 Rounds (then 1:00 rest)",
+   "rounds": 2,
+   "steps": [
+    [
+     "High knees (steady)",
+     30
+    ],
+    [
+     "Butt kicks (moderate)",
+     30
+    ],
+    [
+     "Skier hops (steady)",
+     45
+    ],
+    [
+     "Fast feet (moderate)",
+     45
+    ],
+    [
+     "March in place (easy)",
+     30
+    ]
+   ]
+  },
+  {
+   "name": "Rest",
+   "steps": [
+    [
+     "Rest",
+     60,
+     "rest"
+    ]
+   ]
+  }
+ ]
+}

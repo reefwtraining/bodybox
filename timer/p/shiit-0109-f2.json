@@ -1,0 +1,63 @@
+{
+ "title": "F2. Full Body: Strength-Endurance",
+ "who": "S.H.I.I.T",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "2 Rounds, :45 work / :15 move",
+   "rounds": 2,
+   "steps": [
+    [
+     "DB/KB snatch, switch sides halfway",
+     45
+    ],
+    [
+     "Move to the next one",
+     15,
+     "rest"
+    ],
+    [
+     "Reverse lunges, alternating (DB/KB)",
+     45
+    ],
+    [
+     "Move to the next one",
+     15,
+     "rest"
+    ],
+    [
+     "Push-ups (knees to scale)",
+     45
+    ],
+    [
+     "Move to the next one",
+     15,
+     "rest"
+    ],
+    [
+     "Goblet squats (DB/KB)",
+     45
+    ],
+    [
+     "Move to the next one",
+     15,
+     "rest"
+    ],
+    [
+     "Plank up-downs",
+     45
+    ],
+    [
+     "Move to the next one",
+     15,
+     "rest"
+    ],
+    [
+     "Rest",
+     60,
+     "rest"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "title": "F3. Power: Broad Jumps",
+ "who": "S.H.I.I.T",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "1:00 each, 1 round",
+   "rounds": 1,
+   "steps": [
+    [
+     "Broad jumps (walk back)",
+     60
+    ],
+    [
+     "DB/KB swings",
+     60
+    ],
+    [
+     "Burpee broad jumps",
+     60
+    ],
+    [
+     "DB/KB swings",
+     60
+    ]
+   ]
+  }
+ ]
+}

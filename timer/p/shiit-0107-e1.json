@@ -1,0 +1,43 @@
+{
+ "title": "E1. Engine: Shadow Boxing",
+ "who": "S.H.I.I.T",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "2 Rounds (then 1:00 rest)",
+   "rounds": 2,
+   "steps": [
+    [
+     "Shadow boxing (steady)",
+     30
+    ],
+    [
+     "High knees (moderate)",
+     30
+    ],
+    [
+     "Punch + squat (2 punches, 1 squat) (steady)",
+     45
+    ],
+    [
+     "Jumping jacks (moderate)",
+     45
+    ],
+    [
+     "March in place (easy)",
+     30
+    ]
+   ]
+  },
+  {
+   "name": "Rest",
+   "steps": [
+    [
+     "Rest",
+     60,
+     "rest"
+    ]
+   ]
+  }
+ ]
+}

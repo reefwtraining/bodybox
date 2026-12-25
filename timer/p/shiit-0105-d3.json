@@ -1,0 +1,29 @@
+{
+ "title": "D3. Power: Tuck Jumps",
+ "who": "S.H.I.I.T",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "1:00 each, 1 round",
+   "rounds": 1,
+   "steps": [
+    [
+     "Tuck jumps (or squat jumps)",
+     60
+    ],
+    [
+     "DB/KB swings",
+     60
+    ],
+    [
+     "Skater bounds (stick each landing)",
+     60
+    ],
+    [
+     "DB/KB swings",
+     60
+    ]
+   ]
+  }
+ ]
+}

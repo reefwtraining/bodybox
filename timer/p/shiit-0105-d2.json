@@ -1,0 +1,63 @@
+{
+ "title": "D2. Legs: Strength-Endurance",
+ "who": "S.H.I.I.T",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "2 Rounds, :45 work / :15 move",
+   "rounds": 2,
+   "steps": [
+    [
+     "Goblet squats (DB/KB)",
+     45
+    ],
+    [
+     "Move to the next one",
+     15,
+     "rest"
+    ],
+    [
+     "Step-ups, alternating (box, bench or stairs)",
+     45
+    ],
+    [
+     "Move to the next one",
+     15,
+     "rest"
+    ],
+    [
+     "DB/KB Romanian deadlifts",
+     45
+    ],
+    [
+     "Move to the next one",
+     15,
+     "rest"
+    ],
+    [
+     "Lateral lunges, alternating",
+     45
+    ],
+    [
+     "Move to the next one",
+     15,
+     "rest"
+    ],
+    [
+     "Wall sit",
+     45
+    ],
+    [
+     "Move to the next one",
+     15,
+     "rest"
+    ],
+    [
+     "Rest",
+     60,
+     "rest"
+    ]
+   ]
+  }
+ ]
+}

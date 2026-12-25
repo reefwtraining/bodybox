@@ -1,0 +1,43 @@
+{
+ "title": "D1. Engine: Fast Feet & Rope",
+ "who": "S.H.I.I.T",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "2 Rounds (then 1:00 rest)",
+   "rounds": 2,
+   "steps": [
+    [
+     "Jump rope or pogo hops (steady)",
+     30
+    ],
+    [
+     "Fast feet (moderate)",
+     30
+    ],
+    [
+     "Skater hops (steady)",
+     45
+    ],
+    [
+     "Jumping jacks (moderate)",
+     45
+    ],
+    [
+     "March in place (easy)",
+     30
+    ]
+   ]
+  },
+  {
+   "name": "Rest",
+   "steps": [
+    [
+     "Rest",
+     60,
+     "rest"
+    ]
+   ]
+  }
+ ]
+}
