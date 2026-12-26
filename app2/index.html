@@ -5120,6 +5120,49 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
       ov.querySelector('#ckDone').onclick = close; };
     return true;
   }
+  /* Dec 26: "get started" questionnaire Reef can send to anyone by name, coaches included. LB.askStart = { id, who:[meIds] } */
+  function startQCheck(push){
+    let C = null; try{ C = (typeof LB !== 'undefined' && LB && LB.askStart) || null; }catch(e){}
+    const me = localStorage.getItem('bb-me') || '';
+    if(!C || !C.id || !Array.isArray(C.who) || !C.who.includes(me) || document.getElementById('bbIntake')) return false;
+    A.startQ = A.startQ || {}; if(A.startQ[C.id]) return false;
+    const Q = [
+      { k:'goals', t:'What are your goals?', s:'What do you want out of training? Feel better, lose weight, get stronger, compete, anything.', type:'text', req:true },
+      { k:'mins', t:'How much time can you give it a day?', s:'Even 10 minutes counts. Be honest, we build around it.', type:'one', opts:['10 min','15 min','20 min','30 min','45+ min'], req:true },
+      { k:'perweek', t:'How many days a week can you do it?', s:'', type:'one', opts:['2','3','4','5','6','7'], req:true },
+      { k:'when', t:'When is the best time for you?', s:'', type:'one', opts:['Before coaching','After coaching','Between classes','At home','It changes'], req:true },
+      { k:'where', t:'Where will you train?', s:'Pick all that fit.', type:'multi', opts:['Rebuilt','At home','Another gym','Outside'], req:true },
+      { k:'homeeq', t:'What equipment do you have outside the gym?', s:'Pick all that apply.', type:'multi', opts:['Nothing, bodyweight only','Dumbbells','Kettlebell','Bands','Jump rope','Pull-up bar'] },
+      { k:'hurt', t:'Any injuries or anything that hurts right now?', s:'Write "None" if you\'re good.', type:'text', req:true },
+      { k:'held', t:'What has kept you from working out?', s:'Time, energy, coaching all day, not knowing what to do, anything.', type:'text', req:true },
+      { k:'likes', t:'What kind of training do you enjoy?', s:'Lifting, conditioning, machines, running, stretching, anything.', type:'text' },
+      { k:'more', t:'Anything else I should know?', s:'Write "Nothing else" if we covered it.', type:'text', req:true }
+    ];
+    const ans = {};
+    const ov = document.createElement('div'); ov.id = 'bbIntake';
+    ov.innerHTML = '<div class="iq-card"><p class="iq-k">Team BodyBox</p><h2>Let\'s get you started</h2><p class="iq-s">A few quick questions so I can build you a plan that fits your day, even if it\'s 10 to 30 minutes. Takes about a minute.</p>'+
+      Q.map(q => '<div class="iq-q" data-k="'+q.k+'"><b>'+esc(q.t)+(q.req ? '' : ' <span class="iq-opt">optional</span>')+'</b>'+(q.s ? '<small>'+esc(q.s)+'</small>' : '')+
+        (q.type === 'text' ? '<textarea rows="3" data-in="'+q.k+'"></textarea>' : '<div class="iq-chips">'+q.opts.map(o => '<button type="button" data-ch="'+q.k+'" data-v="'+esc(o)+'" data-one="'+(q.type === 'one')+'" aria-pressed="false">'+esc(o)+'</button>').join('')+'</div>')+'</div>').join('')+
+      '<p class="iq-err" id="iqErr"></p><button type="button" class="iq-go" id="sqGo">Send to Coach Reef</button><button type="button" class="iq-more" id="sqLater">Later</button></div>';
+    document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+    const close = () => { ov.remove(); document.body.style.overflow = ''; };
+    ov.addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if(!b) return; const k = b.dataset.ch, v = b.dataset.v;
+      if(b.dataset.one === 'true'){ ov.querySelectorAll('[data-ch="'+k+'"]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); ans[k] = v; }
+      else { const on = b.getAttribute('aria-pressed') !== 'true'; const cur = new Set(ans[k] || []); b.setAttribute('aria-pressed', String(on)); on ? cur.add(v) : cur.delete(v); ans[k] = [...cur]; }
+      ov.querySelector('#iqErr').textContent = ''; });
+    ov.querySelector('#sqLater').onclick = close;
+    ov.querySelector('#sqGo').onclick = () => {
+      ov.querySelectorAll('[data-in]').forEach(el => { ans[el.dataset.in] = el.value.trim().slice(0, 600); });
+      const miss = Q.filter(q => q.req && !(Array.isArray(ans[q.k]) ? ans[q.k].length : ans[q.k]));
+      ov.querySelectorAll('.iq-q').forEach(el => el.classList.toggle('miss', miss.some(q => q.k === el.dataset.k)));
+      if(miss.length){ ov.querySelector('#iqErr').textContent = 'Please answer: ' + miss.map(q => q.t.replace(/\?$/,'')).join(', ') + '.'; const f = ov.querySelector('.iq-q.miss'); if(f) f.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+      const rec = Object.assign({ at: new Date().toISOString() }, ans); A.startQ[C.id] = rec;
+      if(A.intake) A.intakePrev = A.intakePrev || A.intake;
+      A.intake = Object.assign({ v:2, start:C.id, hours:ans.mins }, rec); saveA(); try{ push(); }catch(e){}
+      ov.querySelector('.iq-card').innerHTML = '<p class="iq-k">Team BodyBox</p><h2>Got it</h2><p class="iq-s">Thank you. I\'ll build your plan from this and it will show up in your program.</p><button type="button" class="iq-go" id="sqDone">Done</button>';
+      ov.querySelector('#sqDone').onclick = close; };
+    return true;
+  }
   function intakeCheck(push){
     if(A.intake){ try{ intakeMoreCheck(push); }catch(e){} return; }
     if(A.intake || window.__bbNoIntake || (typeof isCoach === 'function' && isCoach()) || document.getElementById('bbIntake')) return;
@@ -5237,7 +5280,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
       catch(e){ try{ await new Promise(r => setTimeout(r, 800 + Math.random()*800)); s = await ref.get(); }catch(x){ ref = null; return; } }
       if(s && s.exists){ const d = s.data(); if(d) try{ mergeIn(JSON.parse(JSON.stringify(d))); }catch(e){} }
       ready = true; pullCoach(); push();
-      setTimeout(() => { try{ if(checkinCheck(push)) return; }catch(e){} try{ intakeCheck(push); }catch(e){} }, 1500); // Nov 26: one-time questionnaire (Dec 21: coach check-in first)
+      setTimeout(() => { try{ if(startQCheck(push)) return; }catch(e){} try{ if(checkinCheck(push)) return; }catch(e){} try{ intakeCheck(push); }catch(e){} }, 1500); // Nov 26: one-time questionnaire (Dec 21: coach check-in first)
       setTimeout(() => { try{ musicPopCheck(push); }catch(e){} }, 2500); // Nov 26: music pop-up after the questionnaire
       setInterval(() => { if(document.visibilityState === 'visible') pullCoach(); }, 300000); let pcLast = Date.now(); document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && Date.now() - pcLast > 60000){ pcLast = Date.now(); pullCoach(); } }); /* Dec 4: was every 60s, reading the whole folder: too many reads */
       setInterval(push, 4000);
