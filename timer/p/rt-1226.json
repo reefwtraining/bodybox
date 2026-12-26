@@ -1,0 +1,57 @@
+{
+ "title": "Saturday \u00b7 5 Stations",
+ "who": "Rebuilt class",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "5 x 5:00 stations, 1:30 transitions",
+   "steps": [
+    [
+     "S1 \u00b7 12/10 Cal Row + 8 Push-Ups (AMRAP)",
+     300
+    ],
+    [
+     "Transition to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "S2 \u00b7 10/8 Cal Bike + 10 Alt Reverse Lunges (AMRAP)",
+     300
+    ],
+    [
+     "Transition to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "S3 \u00b7 10 SlamBall Ground to Shoulder + 8 Burpees (AMRAP)",
+     300
+    ],
+    [
+     "Transition to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "S4 \u00b7 12 Wall Balls + 10 Sit-Ups (AMRAP)",
+     300
+    ],
+    [
+     "Transition to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "S5 \u00b7 10 DB Push Press + 10 DB Bent-Over Rows (AMRAP)",
+     300
+    ],
+    [
+     "Transition to the next station",
+     90,
+     "rest"
+    ]
+   ]
+  }
+ ]
+}
