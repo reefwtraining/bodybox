@@ -592,11 +592,11 @@ function fadeTo(set,i){
   const v0=audio.volume; let n=0;
   const iv=setInterval(()=>{ n++; audio.volume=Math.max(0,v0*(1-n/20)); if(n>=20){ clearInterval(iv); start(set,set.tracks,i); audio.volume=v0; } },150);
 }
-const SILENT="data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA"; let unlocked=false, cache=new Map(), loadId=0;
+const SILENT="data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA"; let unlocked=false, cache=new Map(), loadId=0, ready=new Map(), wantPlay=false;
 function getBlob(f){ if(cache.has(f)){ const p=cache.get(f); cache.delete(f); cache.set(f,p); return p; }
-  const p=decryptSong(f); p.catch(()=>{ if(cache.get(f)===p) cache.delete(f); }); cache.set(f,p);
+  const p=decryptSong(f); p.then(u=>{ if(cache.get(f)===p) ready.set(f,u); }).catch(()=>{ if(cache.get(f)===p) cache.delete(f); }); cache.set(f,p);
   const keep=new Set([f, queue[qi]&&queue[qi][1], queue[qi+1]&&queue[qi+1][1]]);
-  for(const k of [...cache.keys()]){ if(cache.size<=5) break; if(keep.has(k)) continue; const old=cache.get(k); cache.delete(k); old.then(u=>{ if(audio.src!==u) URL.revokeObjectURL(u); }).catch(()=>{}); }
+  for(const k of [...cache.keys()]){ if(cache.size<=5) break; if(keep.has(k)) continue; const old=cache.get(k); cache.delete(k); ready.delete(k); old.then(u=>{ if(audio.src!==u) URL.revokeObjectURL(u); }).catch(()=>{}); }
   return p; }
 const RAW="https://raw.githubusercontent.com/reefwtraining/bodybox/music-files/a/";
 async function decryptSong(f){
@@ -611,6 +611,8 @@ function prefetch(t){ if(t) getBlob(t[1]).catch(()=>{}); }
 function loadAndPlay(f){
   const id=++loadId;
   if(!unlocked){ audio.src=SILENT; audio.play().then(()=>{unlocked=true;}).catch(()=>{}); }
+  // Next song already downloaded and unlocked: switch right away, in the same moment the last one ended, so phones keep playing.
+  if(ready.has(f)){ audio.src=ready.get(f); npS.textContent=qset?qset.name:""; startPlay(id); return; }
   npS.textContent=(qset?qset.name:"")+" · loading…";
   const tryLoad=n=>getBlob(f).then(u=>{ if(id!==loadId) return; audio.src=u; npS.textContent=qset?qset.name:""; startPlay(id); })
    .catch(()=>{ if(id!==loadId) return;
@@ -621,8 +623,8 @@ function loadAndPlay(f){
 }
 function startPlay(id){
   audio.play().catch(()=>{ if(id!==loadId) return;
-    const again=()=>{ if(id===loadId && audio.paused) audio.play().catch(()=>{ if(id===loadId) npS.textContent="Tap play to keep going"; }); };
-    audio.addEventListener("canplay",again,{once:true}); setTimeout(again,1200); });
+    let tries=0; const again=()=>{ if(id!==loadId || !audio.paused || !wantPlay) return; audio.play().catch(()=>{ if(id!==loadId) return; if(++tries<8) setTimeout(again,1500); else npS.textContent="Tap play to keep going"; }); };
+    audio.addEventListener("canplay",again,{once:true}); setTimeout(again,800); });
 }
 audio.addEventListener("error",()=>{ if(!audio.src||audio.src.startsWith("data:")||!queue[qi]) return; const f=queue[qi][1], at=audio.currentTime;
   if(audio.__retry===f) return; audio.__retry=f; cache.delete(f); const id=loadId;
@@ -685,7 +687,7 @@ window.__bbmRenderTop = () => {
   if(!id) home(); else if(view && view.chart && view.id===id && !(qset===view && !audio.paused)) show(view,true);
 };
 function play(){
-  finishTrack("skip");
+  wantPlay=true; finishTrack("skip");
   const t=queue[qi]; if(!t) return;
   npT.textContent=t[0]; npS.textContent=qset?qset.name:"";
   npArt.style.setProperty("--g",grad(qset?qset.id:"search")); const cv=COVER[t[1]]; npArt.classList.toggle("photo",!!cv); npArt.querySelector("img").src=cv||"tape.png"; player.classList.add("on");
@@ -700,7 +702,7 @@ function mark(){
   main.classList.toggle("paused",audio.paused);
 }
 function step(d){ const ni=qi+d; if(d<0 && audio.currentTime>3){ audio.currentTime=0; return; } if(ni>=0 && ni<queue.length){ qi=ni; play(); } }
-document.getElementById("pp").onclick=()=>{ if(!queue.length) return; audio.paused?audio.play().catch(()=>{}):audio.pause(); };
+document.getElementById("pp").onclick=()=>{ if(!queue.length) return; if(audio.paused){ wantPlay=true; audio.play().catch(()=>{}); } else { wantPlay=false; audio.pause(); } };
 document.getElementById("prev").onclick=()=>step(-1);
 document.getElementById("next").onclick=()=>step(1);
 audio.addEventListener("play",()=>{ ppIcon.innerHTML='<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'; mark(); });
@@ -708,6 +710,8 @@ audio.addEventListener("pause",()=>{ ppIcon.innerHTML='<path d="M7 4l13 8-13 8z"
 audio.addEventListener("ended",()=>{ if(audio.src.startsWith("data:")) return; finishTrack("complete"); step(1); });
 audio.addEventListener("timeupdate",()=>{ if(!trk||audio.src.startsWith("data:")) return; const c=audio.currentTime; if(trk.last!=null && !seeking){ const d=c-trk.last; if(d>0 && d<2) trk.secs+=d; } trk.last=c; });
 audio.addEventListener("seeking",()=>{ if(trk) trk.last=null; });
+audio.addEventListener("timeupdate",()=>{ if(!audio.duration||audio.src.startsWith("data:")) return; const nx=queue[qi+1]; if(nx && audio.duration-audio.currentTime<45 && !ready.has(nx[1])) prefetch(nx); });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible" && wantPlay && audio.paused && queue[qi] && !audio.src.startsWith("data:")) audio.play().catch(()=>{}); });
 audio.addEventListener("timeupdate",()=>{ if(!CAN_VOL||!audio.duration||audio.src.startsWith("data:")||seeking) return; const c=audio.currentTime, left=audio.duration-c; let v=1; if(left<FADE_OUT && qi<queue.length-1) v=left/FADE_OUT; if(c<FADE_IN && qi>0) v=Math.min(v,Math.max(0.15,c/FADE_IN)); audio.volume=Math.max(0,Math.min(1,v)); });
 audio.addEventListener("playing",()=>{ if(CAN_VOL && audio.volume<0.15) audio.volume=audio.currentTime<FADE_IN?0.15:1; });
 audio.addEventListener("seeked",()=>{ if(CAN_VOL && audio.duration && audio.duration-audio.currentTime>=FADE_OUT) audio.volume=1; });
@@ -725,7 +729,7 @@ audio.addEventListener("loadedmetadata",()=>{ len.textContent=fmt(audio.duration
 audio.addEventListener("timeupdate",()=>{ if(seeking||!audio.duration) return; bar.value=Math.round(audio.currentTime/audio.duration*1000); cur.textContent=fmt(audio.currentTime); });
 bar.addEventListener("input",()=>{ seeking=true; if(audio.duration) cur.textContent=fmt(bar.value/1000*audio.duration); });
 bar.addEventListener("change",()=>{ if(audio.duration) audio.currentTime=bar.value/1000*audio.duration; seeking=false; });
-if("mediaSession" in navigator){ try{ navigator.mediaSession.setActionHandler("nexttrack",()=>step(1)); navigator.mediaSession.setActionHandler("previoustrack",()=>step(-1)); }catch(e){} }
+if("mediaSession" in navigator){ try{ navigator.mediaSession.setActionHandler("nexttrack",()=>step(1)); navigator.mediaSession.setActionHandler("play",()=>{ wantPlay=true; audio.play().catch(()=>{}); }); navigator.mediaSession.setActionHandler("pause",()=>{ wantPlay=false; audio.pause(); }); navigator.mediaSession.setActionHandler("previoustrack",()=>step(-1)); }catch(e){} }
 
 const full=document.getElementById("full"), fArt=document.getElementById("fArt"), fBg=document.getElementById("fBg"), fT=document.getElementById("fT"), fS=document.getElementById("fS"), fBar=document.getElementById("fBar"), fCur=document.getElementById("fCur"), fLen=document.getElementById("fLen"), fIcon=document.getElementById("fIcon");
 function syncFull(){ const t=queue[qi]; if(!t) return; setTimeout(syncPanelBtns,0); const src=COVER[t[1]]||"headphones-lg.jpg"; fArt.src=src; fBg.style.backgroundImage='url("'+src+'")'; fT.textContent=t[0]; fS.textContent=qset?qset.name:"BODYBOX Music"; fLen.textContent=len.textContent; full.classList.toggle("paused",audio.paused); }
