@@ -750,7 +750,7 @@ route();
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, sendEmailVerification, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, getDocs, serverTimestamp, increment, deleteField } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { renderStats, computeTop, renderAccess } from "./stats.js?v=5";
+import { renderStats, computeTop, renderAccess } from "./stats.js?v=6";
 const cfg = { apiKey:"AIzaSyAMHdGXPgAwPkbdGdcmA538JHBAF_QWAEU", authDomain:"teambodybox-app.firebaseapp.com", projectId:"teambodybox-app", storageBucket:"teambodybox-app.firebasestorage.app", messagingSenderId:"212485533701", appId:"1:212485533701:web:a42605f3fdf0ad6b60ec6c" };
 const COACHES = ['reefwtraining@gmail.com','reefwtraining+bodybox@gmail.com'];
 const EARLY_EARS = ['brazilmami@gmail.com']; // besides Coach Reef: logins that hear every upcoming song before its drop date
@@ -865,7 +865,7 @@ window.__bbmStats = async main => { main.innerHTML = '<h1>Song stats</h1><div id
 window.__bbmSignOut = () => signOut(auth).then(() => location.reload());
 window.__bbmSetKey = async b64 => { await setDoc(doc(fs,'content','music'), { k:b64, at:serverTimestamp() }); return 'saved'; };
 window.__bbmListeners = async main => {
-  main.innerHTML = '<h1>Who can listen</h1><p style="color:var(--sub);max-width:60ch">Turn music on for the people you want. They sign in here with their BODYBOX app login (or create an account on this page), and it opens for them right away. Jameson can switch people on and off from the admin page too.</p><div id="lst"></div>';
+  main.innerHTML = '<h1>Who can listen</h1><p style="color:var(--sub);max-width:60ch">Turn music on for the people you want. They sign in here with their BODYBOX app login (or create an account on this page), and it opens for them right away. Jameson can switch people on and off from the admin page too. <b>Early</b> lets that person hear every upcoming song before its drop date.</p><div id="lst"></div>';
   renderAccess(fs, document.getElementById('lst'), true);
 };
 onAuthStateChanged(auth, async u => {
@@ -873,15 +873,16 @@ onAuthStateChanged(auth, async u => {
   if(!u){ try{localStorage.removeItem('bbm_coach')}catch(e){} if(opened||COACH_VIEW) location.reload(); else showSignIn(''); return; }
   spin();
   const coach = COACHES.includes((u.email||'').toLowerCase()) && u.emailVerified;
-  const early = coach || EARLY_EARS.includes((u.email||'').toLowerCase());
-  if(early && !COACH_VIEW){ try{localStorage.setItem('bbm_coach','1'); location.reload(); return;}catch(e){} }
-  if(!early && COACH_VIEW){ try{localStorage.removeItem('bbm_coach')}catch(e){} location.reload(); return; }
-  if(coach){ openMusic(u, true); return; }
+  // Early access: these logins hear every upcoming song before its drop date (Coach Reef, Mona, and anyone Reef switches "Early" on for).
+  const setEarly = on => { if(on===COACH_VIEW) return false; try{ on ? localStorage.setItem('bbm_coach','1') : localStorage.removeItem('bbm_coach'); location.reload(); return true; }catch(e){ return false; } };
+  if(coach){ if(setEarly(true)) return; openMusic(u, true); return; }
   await ensureMember(u);
-  let M = {}, Bm = {};
-  const check = () => { if((M.music===true || Bm.music===true) && M.approved===true) openMusic(u, false); else if(!opened) showWaiting(u); };
-  const u1 = onSnapshot(doc(fs,'members',u.uid), s => { M = s.data()||{}; check(); }, () => showWaiting(u));
-  const u2 = onSnapshot(doc(fs,'billing',u.uid), s => { Bm = s.data()||{}; check(); }, () => {});
+  let M = {}, Bm = {}, gotM = false, gotB = false;
+  const check = () => {
+    if(gotM && gotB && setEarly(EARLY_EARS.includes((u.email||'').toLowerCase()) || Bm.early === true)) return;
+    if((M.music===true || Bm.music===true) && M.approved===true) openMusic(u, false); else if(!opened) showWaiting(u); };
+  const u1 = onSnapshot(doc(fs,'members',u.uid), s => { M = s.data()||{}; gotM = true; check(); }, () => showWaiting(u));
+  const u2 = onSnapshot(doc(fs,'billing',u.uid), s => { Bm = s.data()||{}; gotB = true; check(); }, () => { gotB = true; check(); });
   memUnsub = () => { u1(); u2(); };
 });
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
