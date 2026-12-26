@@ -310,13 +310,15 @@ const SOON_SETS = [
 // Weekly drops: each new song unlocks on its own date (New York time), but only once SOON_LIVE is true (flip it after the song files are uploaded and tested).
 const SOON_LIVE=true;
 const TODAY=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York"}).format(new Date());
-const isOut = t => !!t[5] && t[5] <= TODAY && (SOON_LIVE || t[6]===1); // t[6]===1: a song that is already live, listed in an upcoming group
+const COACH_VIEW=(()=>{try{return localStorage.getItem('bbm_coach')==='1'}catch(e){return false}})(); // Coach Reef's own login hears every song early
+const isOutPublic = t => !!t[5] && t[5] <= TODAY && (SOON_LIVE || t[6]===1);
+const isOut = t => isOutPublic(t) || (COACH_VIEW && !!t[5]); // t[6]===1: a song that is already live, listed in an upcoming group
 const dShort = d => new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
 const dLong = d => new Date(d+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
 const nextDrop = ts => ts.filter(t=>!isOut(t)).map(t=>t[5]).sort()[0];
 const playable = set => set.soon ? set.tracks.filter(isOut) : set.tracks;
 const SOON_ALL = SOON_SETS.flatMap(s=>s.tracks).filter(t=>t[6]!==1), SOON_OUT = SOON_ALL.filter(isOut);
-const LATEST = SOON_OUT.map(t=>t[5]).sort().pop();
+const LATEST = SOON_ALL.filter(isOutPublic).map(t=>t[5]).sort().pop();
 const NEXT = nextDrop(SOON_ALL), FIRST = SOON_ALL.map(t=>t[5]).sort()[0];
 const NEW_WEEK = {id:"new-week",name:"New This Week",note:LATEST?"Dropped "+dLong(LATEST)+". New songs every Thursday.":"",tracks:SOON_OUT.filter(t=>t[5]===LATEST).map(t=>[t[0],t[1],t[2],t[3]])};
 SOON_OUT.forEach(t=>{ S["n:"+t[1]]=[t[0],t[1],t[2]]; });
@@ -867,10 +869,11 @@ window.__bbmListeners = async main => {
 };
 onAuthStateChanged(auth, async u => {
   if(memUnsub){ memUnsub(); memUnsub=null; }
-  if(!u){ if(opened) location.reload(); else showSignIn(''); return; }
+  if(!u){ try{localStorage.removeItem('bbm_coach')}catch(e){} if(opened||COACH_VIEW) location.reload(); else showSignIn(''); return; }
   spin();
   const coach = COACHES.includes((u.email||'').toLowerCase()) && u.emailVerified;
-  if(coach){ openMusic(u, true); return; }
+  if(coach){ if(!COACH_VIEW){ try{localStorage.setItem('bbm_coach','1'); location.reload(); return;}catch(e){} } openMusic(u, true); return; }
+  if(COACH_VIEW){ try{localStorage.removeItem('bbm_coach')}catch(e){} location.reload(); return; }
   await ensureMember(u);
   let M = {}, Bm = {};
   const check = () => { if((M.music===true || Bm.music===true) && M.approved===true) openMusic(u, false); else if(!opened) showWaiting(u); };
