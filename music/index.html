@@ -310,7 +310,7 @@ const SOON_SETS = [
 // Weekly drops: each new song unlocks on its own date (New York time), but only once SOON_LIVE is true (flip it after the song files are uploaded and tested).
 const SOON_LIVE=true;
 const TODAY=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York"}).format(new Date());
-const COACH_VIEW=(()=>{try{return localStorage.getItem('bbm_coach')==='1'}catch(e){return false}})(); // Coach Reef's own login hears every song early
+const COACH_VIEW=(()=>{try{return localStorage.getItem('bbm_coach')==='1'}catch(e){return false}})(); // Coach Reef's and Mona's logins hear every song early
 const isOutPublic = t => !!t[5] && t[5] <= TODAY && (SOON_LIVE || t[6]===1);
 const isOut = t => isOutPublic(t) || (COACH_VIEW && !!t[5]); // t[6]===1: a song that is already live, listed in an upcoming group
 const dShort = d => new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
@@ -753,6 +753,7 @@ import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, g
 import { renderStats, computeTop, renderAccess } from "./stats.js?v=5";
 const cfg = { apiKey:"AIzaSyAMHdGXPgAwPkbdGdcmA538JHBAF_QWAEU", authDomain:"teambodybox-app.firebaseapp.com", projectId:"teambodybox-app", storageBucket:"teambodybox-app.firebasestorage.app", messagingSenderId:"212485533701", appId:"1:212485533701:web:a42605f3fdf0ad6b60ec6c" };
 const COACHES = ['reefwtraining@gmail.com','reefwtraining+bodybox@gmail.com'];
+const EARLY_EARS = ['brazilmami@gmail.com']; // besides Coach Reef: logins that hear every upcoming song before its drop date
 const fb = initializeApp(cfg), auth = getAuth(fb), fs = getFirestore(fb);
 setPersistence(auth, browserLocalPersistence).catch(()=>{});
 const G = document.getElementById('bbGate');
@@ -872,8 +873,10 @@ onAuthStateChanged(auth, async u => {
   if(!u){ try{localStorage.removeItem('bbm_coach')}catch(e){} if(opened||COACH_VIEW) location.reload(); else showSignIn(''); return; }
   spin();
   const coach = COACHES.includes((u.email||'').toLowerCase()) && u.emailVerified;
-  if(coach){ if(!COACH_VIEW){ try{localStorage.setItem('bbm_coach','1'); location.reload(); return;}catch(e){} } openMusic(u, true); return; }
-  if(COACH_VIEW){ try{localStorage.removeItem('bbm_coach')}catch(e){} location.reload(); return; }
+  const early = coach || EARLY_EARS.includes((u.email||'').toLowerCase());
+  if(early && !COACH_VIEW){ try{localStorage.setItem('bbm_coach','1'); location.reload(); return;}catch(e){} }
+  if(!early && COACH_VIEW){ try{localStorage.removeItem('bbm_coach')}catch(e){} location.reload(); return; }
+  if(coach){ openMusic(u, true); return; }
   await ensureMember(u);
   let M = {}, Bm = {};
   const check = () => { if((M.music===true || Bm.music===true) && M.approved===true) openMusic(u, false); else if(!opened) showWaiting(u); };
