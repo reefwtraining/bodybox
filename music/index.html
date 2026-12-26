@@ -753,7 +753,7 @@ import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, g
 import { renderStats, computeTop, renderAccess } from "./stats.js?v=6";
 const cfg = { apiKey:"AIzaSyAMHdGXPgAwPkbdGdcmA538JHBAF_QWAEU", authDomain:"teambodybox-app.firebaseapp.com", projectId:"teambodybox-app", storageBucket:"teambodybox-app.firebasestorage.app", messagingSenderId:"212485533701", appId:"1:212485533701:web:a42605f3fdf0ad6b60ec6c" };
 const COACHES = ['reefwtraining@gmail.com','reefwtraining+bodybox@gmail.com'];
-const EARLY_EARS = ['brazilmami@gmail.com']; // besides Coach Reef: logins that hear every upcoming song before its drop date
+const EARLY_EARS = ['brazilmami@gmail.com','mnlsdnscmnt@aol.com']; // besides Coach Reef: logins that hear every upcoming song before its drop date
 const fb = initializeApp(cfg), auth = getAuth(fb), fs = getFirestore(fb);
 setPersistence(auth, browserLocalPersistence).catch(()=>{});
 const G = document.getElementById('bbGate');
