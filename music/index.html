@@ -311,6 +311,7 @@ const SOON_SETS = [
 const SOON_LIVE=true;
 const TODAY=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York"}).format(new Date());
 const COACH_VIEW=(()=>{try{return localStorage.getItem('bbm_coach')==='1'}catch(e){return false}})(); // Coach Reef's and Mona's logins hear every song early
+window.COACH_VIEW=COACH_VIEW; // the sign-in module below reads it; without this it can't see it and sign-in never shows
 const isOutPublic = t => !!t[5] && t[5] <= TODAY && (SOON_LIVE || t[6]===1);
 const isOut = t => isOutPublic(t) || (COACH_VIEW && !!t[5]); // t[6]===1: a song that is already live, listed in an upcoming group
 const dShort = d => new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
