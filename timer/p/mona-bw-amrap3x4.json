@@ -1,0 +1,21 @@
+{
+ "title": "Bodyweight 3 x 4:00 AMRAP",
+ "who": "Mona",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "3 Sets \u00b7 1:00 rest",
+   "rounds": 3,
+   "steps": [
+    [
+     "AMRAP: 10 Burpees, then max Step Jacks",
+     240
+    ],
+    [
+     "Rest",
+     60
+    ]
+   ]
+  }
+ ]
+}
