@@ -1,0 +1,54 @@
+{
+ "title": "Cardio Mix",
+ "who": "Mona",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Machine 1",
+   "steps": [
+    [
+     "Bike, moderate",
+     720
+    ]
+   ]
+  },
+  {
+   "name": "Switch",
+   "steps": [
+    [
+     "Easy, move to the elliptical",
+     60,
+     "rest"
+    ]
+   ]
+  },
+  {
+   "name": "Machine 2",
+   "steps": [
+    [
+     "Elliptical, moderate",
+     720
+    ]
+   ]
+  },
+  {
+   "name": "Switch",
+   "steps": [
+    [
+     "Easy, move to the treadmill",
+     60,
+     "rest"
+    ]
+   ]
+  },
+  {
+   "name": "Machine 3",
+   "steps": [
+    [
+     "Incline Walk, incline 8 to 10",
+     720
+    ]
+   ]
+  }
+ ]
+}

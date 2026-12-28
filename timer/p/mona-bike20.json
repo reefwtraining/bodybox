@@ -1,0 +1,40 @@
+{
+ "title": "Bike Intervals",
+ "who": "Mona",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Warm Up",
+   "steps": [
+    [
+     "Easy",
+     300
+    ]
+   ]
+  },
+  {
+   "name": "5 Rounds",
+   "steps": [
+    [
+     "Hard",
+     60
+    ],
+    [
+     "Easy",
+     60,
+     "rest"
+    ]
+   ],
+   "rounds": 5
+  },
+  {
+   "name": "Cool Down",
+   "steps": [
+    [
+     "Easy",
+     300
+    ]
+   ]
+  }
+ ]
+}

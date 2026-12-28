@@ -1,0 +1,26 @@
+{
+ "title": "Wall Sit + Plank",
+ "who": "Mona",
+ "gap": 5,
+ "parts": [
+  {
+   "name": "3 Sets",
+   "steps": [
+    [
+     "Wall Sit, thighs parallel",
+     40
+    ],
+    [
+     "High Plank Hold",
+     30
+    ],
+    [
+     "Rest",
+     60,
+     "rest"
+    ]
+   ],
+   "rounds": 3
+  }
+ ]
+}

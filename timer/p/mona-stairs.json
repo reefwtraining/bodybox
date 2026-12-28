@@ -1,0 +1,22 @@
+{
+ "title": "Stair Climber Intervals",
+ "who": "Mona",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "6 Rounds",
+   "steps": [
+    [
+     "Moderate",
+     60
+    ],
+    [
+     "Easy",
+     60,
+     "rest"
+    ]
+   ],
+   "rounds": 6
+  }
+ ]
+}

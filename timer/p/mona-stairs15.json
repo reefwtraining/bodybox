@@ -1,0 +1,16 @@
+{
+ "title": "Stair Climber",
+ "who": "Mona",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "15 min, steady",
+   "steps": [
+    [
+     "Steady, a level you can hold",
+     900
+    ]
+   ]
+  }
+ ]
+}
