@@ -1,0 +1,31 @@
+{
+ "title": "Ring Dip Practice",
+ "who": "Meg",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "3 Sets",
+   "rounds": 3,
+   "steps": [
+    [
+     "Ring Support Hold, rings turned out",
+     20
+    ],
+    [
+     "Rest",
+     15,
+     "rest"
+    ],
+    [
+     "3 Ring Dip Negatives, 5 sec down",
+     30
+    ],
+    [
+     "Rest",
+     90,
+     "rest"
+    ]
+   ]
+  }
+ ]
+}

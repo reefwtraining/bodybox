@@ -1,0 +1,67 @@
+{
+ "title": "Gymnastics EMOM 18",
+ "who": "Meg",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "3 Rounds \u00b7 :40 on / :20 off",
+   "rounds": 3,
+   "steps": [
+    [
+     "Burpees Over Line",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Plank Shoulder Taps",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Sit-Ups",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Half Wall Walks",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Push-Ups",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Hanging Knee Raises",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ]
+   ]
+  }
+ ]
+}

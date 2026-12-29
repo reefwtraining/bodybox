@@ -1,0 +1,56 @@
+{
+ "title": "Double-Under Practice",
+ "who": "Meg",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Jump Prep \u00b7 3 Sets",
+   "rounds": 3,
+   "steps": [
+    [
+     "60 Vertical Jumps",
+     45
+    ],
+    [
+     "Penguin Claps",
+     30
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ]
+   ]
+  },
+  {
+   "name": "5 Rounds",
+   "rounds": 5,
+   "steps": [
+    [
+     "3 Singles, then as many Double-Unders as you can",
+     20
+    ],
+    [
+     "Rest",
+     30,
+     "rest"
+    ]
+   ]
+  },
+  {
+   "name": "3 Tries",
+   "rounds": 3,
+   "steps": [
+    [
+     "Go for 5 Double-Unders in a row",
+     20
+    ],
+    [
+     "Rest",
+     30,
+     "rest"
+    ]
+   ]
+  }
+ ]
+}
