@@ -3510,7 +3510,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
       const nkDay = memProg+'|'+(showMoved ? mv.from : memDay);
       const partHtml = pt => '<section class="part"><span class="tag">'+esc(pt.tag)+'</span>'+lastTimeHtml(pt, showMoved ? mv.from : memDay)+'<ul class="rx">'+pt.lines.map(l => lineHtml(l, pt.lift)).join('')+'</ul>'+liftNote(pt)+
         (pt.scale?'<p class="scale"><b>Scale it:</b> '+esc(pt.scale.replace(/^Scaled:\s*/,''))+'</p>':'')+
-        notesTabs(nkDay+'|'+(pt.tag||''), athNotes(pt.note, pt.lines.concat(pt.scale||[])) + swNoteFor(window.__bbCardNotes, (showMoved ? mv.from : memDay), memProg, pt, 'a'), (cmap.map[String(pt.tag||'')]||'') + swNoteFor(window.__bbCoachCardNotes, (showMoved ? mv.from : memDay), memProg, pt, 'c'), planNotes(pt.plan))+ (boardEvFor(pt, showMoved ? mv.from : memDay) && meId && athById(meId) ? logBar(boardEvFor(pt, showMoved ? mv.from : memDay)) + (pt.lift && LIFTS[pt.lift] ? partLogBar(pt, entry, memDay) : '') : partLogBar(pt, entry, memDay)) +'</section>';
+        notesTabs(nkDay+'|'+(pt.tag||''), athNotes(pt.note, pt.lines.concat(pt.scale||[])) + swNoteFor(window.__bbCardNotes, (showMoved ? mv.from : memDay), memProg, pt, 'a'), (cmap.map[String(pt.tag||'')]||'') + swNoteFor(window.__bbCoachCardNotes, (showMoved ? mv.from : memDay), memProg, pt, 'c'), planNotes(pt.plan))+ (boardEvFor(pt, showMoved ? mv.from : memDay) && meId && athById(meId) ? boardLine(boardEvFor(pt, showMoved ? mv.from : memDay)) : '') + partLogBar(pt, entry, memDay) +'</section>';
       const wv = partsWithItems(entry, showMoved ? mv.from : memDay, memProg, partHtml);
       h += ownDayHtml(wv.own) + '<div class="parts">'+wv.html+'</div>';
     }
@@ -3664,6 +3664,12 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
     if(pt.lift) return evs.find(e => e.type === 'load' && e.lift === pt.lift) || null;
     if(/workout|interval|aerobic/i.test(pt.tag||'')) return evs.find(e => e.type !== 'load') || null;
     return null;
+  }
+  // Dec 29 (Reef: "fix the enter score button"): board days use the normal Log my result button; the board just shows where you landed.
+  function boardLine(ev){
+    const onBoard = LB.results.find(r => r.e === ev.id && r.a === meId); if(!onBoard) return '';
+    const pl = placings(ev, onBoard.d).find(x => x.r === onBoard);
+    return '<div class="logbar"><span>On the board: <b>'+esc(lbScore(ev, onBoard))+'</b> · '+(pl?ordinal(pl.place):'')+' '+esc(onBoard.d)+'</span></div>';
   }
   function logBar(ev){
     const me = meId && athById(meId);
