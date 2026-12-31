@@ -1,0 +1,79 @@
+{
+ "title": "S.H.I.I.T · your version",
+ "who": "Jay",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "2 Rounds · :40 work / :20 rest",
+   "steps": [
+    [
+     "March in place, fast",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Reverse Lunges, alternating",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Glute Bridges",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Plank on the knees",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Rest",
+     60,
+     "rest"
+    ]
+   ],
+   "rounds": 2
+  },
+  {
+   "name": "Stretch · 5:00",
+   "steps": [
+    [
+     "Pigeon · left",
+     60
+    ],
+    [
+     "Pigeon · right",
+     60
+    ],
+    [
+     "Couch Stretch · left",
+     60
+    ],
+    [
+     "Couch Stretch · right",
+     60
+    ],
+    [
+     "Child's Pose",
+     60
+    ]
+   ]
+  }
+ ]
+}

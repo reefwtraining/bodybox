@@ -1,0 +1,34 @@
+{
+ "title": "Easy Bike + Walk + Mobility",
+ "who": "Jay",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Bike",
+   "steps": [
+    [
+     "Easy bike",
+     1200
+    ]
+   ]
+  },
+  {
+   "name": "Walk",
+   "steps": [
+    [
+     "Incline treadmill walk",
+     600
+    ]
+   ]
+  },
+  {
+   "name": "Mobility",
+   "steps": [
+    [
+     "Couch stretch, pigeon, hamstring stretch",
+     300
+    ]
+   ]
+  }
+ ]
+}

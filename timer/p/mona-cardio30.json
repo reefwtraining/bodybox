@@ -1,0 +1,24 @@
+{
+ "title": "Easy Cardio Mix",
+ "who": "Mona",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "30 min, easy",
+   "steps": [
+    [
+     "Bike (treadmill only: incline 4)",
+     600
+    ],
+    [
+     "Elliptical (treadmill only: incline 8)",
+     600
+    ],
+    [
+     "Incline Treadmill Walk (treadmill only: incline 4)",
+     600
+    ]
+   ]
+  }
+ ]
+}

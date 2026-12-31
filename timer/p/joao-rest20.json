@@ -1,0 +1,53 @@
+{
+ "title": "Rest + Mobility",
+ "who": "Joao",
+ "gap": 5,
+ "parts": [
+  {
+   "name": "Easy",
+   "steps": [
+    [
+     "Easy bike or walk",
+     600
+    ]
+   ]
+  },
+  {
+   "name": "Mobility",
+   "steps": [
+    [
+     "Couch Stretch · left",
+     60
+    ],
+    [
+     "Couch Stretch · right",
+     60
+    ],
+    [
+     "Pigeon · left",
+     60
+    ],
+    [
+     "Pigeon · right",
+     60
+    ],
+    [
+     "10 Cat-Cows",
+     45
+    ],
+    [
+     "Thread the Needle, 5 · left",
+     30
+    ],
+    [
+     "Thread the Needle, 5 · right",
+     30
+    ],
+    [
+     "Legs Up the Wall",
+     120
+    ]
+   ]
+  }
+ ]
+}

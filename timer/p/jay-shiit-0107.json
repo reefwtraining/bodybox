@@ -1,0 +1,88 @@
+{
+ "title": "S.H.I.I.T · your version",
+ "who": "Jay",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "2 Rounds · :40 work / :20 rest",
+   "steps": [
+    [
+     "Shadow Boxing, left arm only",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Box Squats",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Left-Arm DB Rows, 25 lb",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Dead Bugs",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Side Plank, left side",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Rest",
+     60,
+     "rest"
+    ]
+   ],
+   "rounds": 2
+  },
+  {
+   "name": "Stretch · 5:00",
+   "steps": [
+    [
+     "Pigeon · left",
+     60
+    ],
+    [
+     "Pigeon · right",
+     60
+    ],
+    [
+     "Couch Stretch · left",
+     60
+    ],
+    [
+     "Couch Stretch · right",
+     60
+    ],
+    [
+     "Child's Pose",
+     60
+    ]
+   ]
+  }
+ ]
+}

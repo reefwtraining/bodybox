@@ -1,0 +1,25 @@
+{
+ "title": "Easy Bike + Mobility",
+ "who": "Jay",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Bike",
+   "steps": [
+    [
+     "Easy bike",
+     1200
+    ]
+   ]
+  },
+  {
+   "name": "Mobility",
+   "steps": [
+    [
+     "Couch stretch, pigeon, hamstring stretch",
+     600
+    ]
+   ]
+  }
+ ]
+}

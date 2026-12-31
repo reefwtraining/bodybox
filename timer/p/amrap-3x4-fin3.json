@@ -1,0 +1,48 @@
+{
+ "title": "3 x 4:00 AMRAP + 3:00 Finisher",
+ "who": "",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "3 Rounds · 4:00 AMRAP, 1:00 rest",
+   "steps": [
+    [
+     "AMRAP 1 of 3",
+     240
+    ],
+    [
+     "Rest",
+     60,
+     "rest"
+    ],
+    [
+     "AMRAP 2 of 3",
+     240
+    ],
+    [
+     "Rest",
+     60,
+     "rest"
+    ],
+    [
+     "AMRAP 3 of 3",
+     240
+    ],
+    [
+     "Rest, get to the machine",
+     60,
+     "rest"
+    ]
+   ]
+  },
+  {
+   "name": "Finisher",
+   "steps": [
+    [
+     "Max Cal",
+     180
+    ]
+   ]
+  }
+ ]
+}

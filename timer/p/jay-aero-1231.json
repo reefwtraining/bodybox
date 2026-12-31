@@ -1,0 +1,72 @@
+{
+ "title": "Athlete Comp · 3 x 8:00",
+ "who": "Jay",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Warm Up",
+   "steps": [
+    [
+     "Easy bike",
+     180
+    ],
+    [
+     "2 rounds: Box Squats, Glute Bridges, Band Pull-Aparts",
+     180
+    ]
+   ]
+  },
+  {
+   "name": "A. 3 x 8:00",
+   "steps": [
+    [
+     "Bike, easy",
+     480
+    ],
+    [
+     "Easy",
+     60,
+     "rest"
+    ],
+    [
+     "Brisk incline treadmill walk",
+     480
+    ],
+    [
+     "Easy",
+     60,
+     "rest"
+    ],
+    [
+     "Bike, easy",
+     480
+    ]
+   ]
+  },
+  {
+   "name": "B. Mobility",
+   "steps": [
+    [
+     "Couch Stretch · left",
+     60
+    ],
+    [
+     "Couch Stretch · right",
+     60
+    ],
+    [
+     "Pigeon · left",
+     60
+    ],
+    [
+     "Pigeon · right",
+     60
+    ],
+    [
+     "Shoulder band work, slow",
+     360
+    ]
+   ]
+  }
+ ]
+}

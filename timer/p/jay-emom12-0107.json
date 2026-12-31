@@ -1,0 +1,45 @@
+{
+ "title": "Athlete Comp · EMOM 12 + 2 x 8:00",
+ "who": "Jay",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "A. EMOM 12",
+   "steps": [
+    [
+     "1 Hang Clean + 1 Push Press, 45 lb",
+     60
+    ]
+   ],
+   "rounds": 12
+  },
+  {
+   "name": "Move to the bike",
+   "steps": [
+    [
+     "Rest",
+     120,
+     "rest"
+    ]
+   ]
+  },
+  {
+   "name": "B. 2 x 8:00",
+   "steps": [
+    [
+     "Bike, easy",
+     480
+    ],
+    [
+     "Easy",
+     60,
+     "rest"
+    ],
+    [
+     "Incline treadmill walk",
+     480
+    ]
+   ]
+  }
+ ]
+}

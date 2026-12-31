@@ -1,0 +1,28 @@
+{
+ "title": "Long Easy Cardio",
+ "who": "Mona",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "40 min, conversation pace",
+   "steps": [
+    [
+     "Machine 1 (treadmill only: incline 2)",
+     600
+    ],
+    [
+     "Machine 2 (treadmill only: incline 6)",
+     600
+    ],
+    [
+     "Machine 3 (treadmill only: incline 10)",
+     600
+    ],
+    [
+     "Machine 4 (treadmill only: incline 4)",
+     600
+    ]
+   ]
+  }
+ ]
+}

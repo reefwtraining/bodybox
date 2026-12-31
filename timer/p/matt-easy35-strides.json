@@ -1,0 +1,40 @@
+{
+ "title": "Easy Run + Strides",
+ "who": "Matthew",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Warm Up",
+   "steps": [
+    [
+     "Walk or easy jog",
+     300
+    ]
+   ]
+  },
+  {
+   "name": "Easy Run",
+   "steps": [
+    [
+     "Easy run, talking pace",
+     2100
+    ]
+   ]
+  },
+  {
+   "name": "8 x 20 sec Strides",
+   "steps": [
+    [
+     "Stride, fast and relaxed",
+     20
+    ],
+    [
+     "Walk back",
+     40,
+     "rest"
+    ]
+   ],
+   "rounds": 8
+  }
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "title": "S.H.I.I.T D · your version",
+ "who": "Mona",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "2 Rounds · :40 work / :20 rest",
+   "steps": [
+    [
+     "Step Jacks",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Air Squats",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Step-Ups, alternating",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Lateral Lunges, alternating",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Wall Sit",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Rest",
+     60,
+     "rest"
+    ]
+   ],
+   "rounds": 2
+  },
+  {
+   "name": "Midline · 2 Rounds",
+   "steps": [
+    [
+     "Dead Bugs",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Bird Dogs",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ]
+   ],
+   "rounds": 2
+  },
+  {
+   "name": "Stretch · 5:00",
+   "steps": [
+    [
+     "Pigeon · left",
+     60
+    ],
+    [
+     "Pigeon · right",
+     60
+    ],
+    [
+     "Couch Stretch · left",
+     60
+    ],
+    [
+     "Couch Stretch · right",
+     60
+    ],
+    [
+     "Child's Pose",
+     60
+    ]
+   ]
+  }
+ ]
+}

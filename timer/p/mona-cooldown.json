@@ -1,0 +1,28 @@
+{
+ "title": "Cool Down",
+ "who": "Mona",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Cool Down",
+   "steps": [
+    [
+     "Easy walk or bike",
+     300
+    ],
+    [
+     "Pigeon · left",
+     60
+    ],
+    [
+     "Pigeon · right",
+     60
+    ],
+    [
+     "Child's Pose",
+     60
+    ]
+   ]
+  }
+ ]
+}

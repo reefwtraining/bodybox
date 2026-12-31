@@ -1,0 +1,25 @@
+{
+ "title": "Athlete Comp · EMOM 12",
+ "who": "Jay",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "EMOM 12",
+   "steps": [
+    [
+     "M1: 10-12 Cal Bike",
+     60
+    ],
+    [
+     "M2: 12 Air Squats",
+     60
+    ],
+    [
+     "M3: 10 Dead Bugs",
+     60
+    ]
+   ],
+   "rounds": 4
+  }
+ ]
+}

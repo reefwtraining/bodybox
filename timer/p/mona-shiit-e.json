@@ -1,0 +1,112 @@
+{
+ "title": "S.H.I.I.T E · your version",
+ "who": "Mona",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "2 Rounds · :40 work / :20 rest",
+   "steps": [
+    [
+     "Shadow Boxing",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Incline Push-Ups",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Superman Pulls",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Plank to Down Dog",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Glute Bridges",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Rest",
+     60,
+     "rest"
+    ]
+   ],
+   "rounds": 2
+  },
+  {
+   "name": "Midline · 2 Rounds",
+   "steps": [
+    [
+     "Side Plank, switch halfway",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ],
+    [
+     "Slow Russian Twists",
+     40
+    ],
+    [
+     "Rest",
+     20,
+     "rest"
+    ]
+   ],
+   "rounds": 2
+  },
+  {
+   "name": "Stretch · 5:00",
+   "steps": [
+    [
+     "Pigeon · left",
+     60
+    ],
+    [
+     "Pigeon · right",
+     60
+    ],
+    [
+     "Couch Stretch · left",
+     60
+    ],
+    [
+     "Couch Stretch · right",
+     60
+    ],
+    [
+     "Child's Pose",
+     60
+    ]
+   ]
+  }
+ ]
+}

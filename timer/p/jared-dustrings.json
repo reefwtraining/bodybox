@@ -1,0 +1,35 @@
+{
+ "title": "Double-Under Strings",
+ "who": "Jared",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Warm Up",
+   "steps": [
+    [
+     "Pogo hops",
+     120
+    ]
+   ]
+  },
+  {
+   "name": "Strings",
+   "steps": [
+    [
+     "5 x (2 single-unders + 2 double-unders)",
+     120
+    ]
+   ]
+  },
+  {
+   "name": "EMOM 6",
+   "steps": [
+    [
+     "Max double-unders in a row (stop at 5)",
+     60
+    ]
+   ],
+   "rounds": 6
+  }
+ ]
+}
