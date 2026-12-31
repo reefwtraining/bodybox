@@ -7,7 +7,7 @@
    "name": "Machine 1",
    "steps": [
     [
-     "Bike, moderate",
+     "Incline Treadmill Walk, incline 8 to 10 (treadmill only: same)",
      720
     ]
    ]
@@ -26,7 +26,7 @@
    "name": "Machine 2",
    "steps": [
     [
-     "Elliptical, moderate",
+     "Elliptical, moderate (treadmill only: brisk walk, flat)",
      720
     ]
    ]
@@ -35,7 +35,7 @@
    "name": "Switch",
    "steps": [
     [
-     "Easy, move to the treadmill",
+     "Easy, move to the Stairmaster",
      60,
      "rest"
     ]
@@ -45,7 +45,7 @@
    "name": "Machine 3",
    "steps": [
     [
-     "Incline Walk, incline 8 to 10",
+     "Stairmaster, steady (treadmill only: slow walk, incline 12 to 15)",
      720
     ]
    ]
