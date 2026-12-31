@@ -1,0 +1,52 @@
+{
+ "title": "5 Stations \u00b7 At Home",
+ "who": "Mona",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "5 x 6:00 stations",
+   "steps": [
+    [
+     "Station 1 \u00b7 Jumping Jacks + Good Mornings",
+     360
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 2 \u00b7 March + Reverse Lunges",
+     360
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 3 \u00b7 Air Squats + Lateral Burpees",
+     360
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 4 \u00b7 Bear Crawl + Dead Bugs",
+     360
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 5 \u00b7 Sit-Ups + Mountain Climbers",
+     360
+    ]
+   ]
+  }
+ ]
+}

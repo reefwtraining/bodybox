@@ -1,0 +1,52 @@
+{
+ "title": "5 Stations \u00b7 At Home",
+ "who": "Mona",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "5 x 5:00 stations",
+   "steps": [
+    [
+     "Station 1 \u00b7 Jumping Jacks + Air Squats",
+     300
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 2 \u00b7 Mountain Climbers + Squat to Reach",
+     300
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 3 \u00b7 Burpees + Lateral Lunges",
+     300
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 4 \u00b7 Squat to Reach + Sit-Ups",
+     300
+    ],
+    [
+     "Move to the next station",
+     90,
+     "rest"
+    ],
+    [
+     "Station 5 \u00b7 Good Mornings + Push-Ups",
+     300
+    ]
+   ]
+  }
+ ]
+}
