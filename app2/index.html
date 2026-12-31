@@ -5723,7 +5723,7 @@ async function initPush(u){
     return;
   }
   let reg; try{ reg = await navigator.serviceWorker.register('sw.js'); }catch(e){ return; }
-  const save = async (sub, loud) => { try{ await setDoc(doc(fs,'pushSubs',u.uid), { sub: JSON.stringify(sub), name: (window.__bbSoc||{}).name || '', ua: navigator.userAgent.slice(0,120), at: Date.now() }); if(loud) pushToast('Alerts are on.'); }catch(e){ pushToast('Alerts could not save: ' + ((e && (e.code || e.message)) || e)); } };
+  const save = async (sub, loud) => { try{ const js = JSON.stringify(sub), ep = (sub && sub.endpoint) || js; let h = 0; for(let i = 0; i < ep.length; i++) h = (h * 31 + ep.charCodeAt(i)) >>> 0; const ua = navigator.userAgent.slice(0,120); /* Dec 31: keep every device (phone + computer), not just the last one */ await setDoc(doc(fs,'pushSubs',u.uid), { sub: js, name: (window.__bbSoc||{}).name || '', ua, at: Date.now(), subs: { ['d' + h.toString(36)]: { sub: js, ua, at: Date.now() } } }, { merge: true }); if(loud) pushToast('Alerts are on.'); }catch(e){ pushToast('Alerts could not save: ' + ((e && (e.code || e.message)) || e)); } };
   const have = await reg.pushManager.getSubscription();
   if(have && Notification.permission === 'granted'){ save(have); return; }
   if(Notification.permission === 'denied') return;
