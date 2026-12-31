@@ -1,1 +1,17 @@
-{"title":"Burpee Pace Builder · EMOM 8","who":"Wil","gap":5,"parts":[{"name":"EMOM 8","rounds":8,"steps":[["6 Burpees, rest the rest",60]]}]}
+{
+ "title": "Burpee Pace Builder \u00b7 EMOM 8",
+ "who": "Wil",
+ "gap": 5,
+ "parts": [
+  {
+   "name": "EMOM 8",
+   "rounds": 8,
+   "steps": [
+    [
+     "10 Burpees, rest the rest",
+     60
+    ]
+   ]
+  }
+ ]
+}
