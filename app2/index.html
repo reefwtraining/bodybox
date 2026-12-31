@@ -5139,6 +5139,37 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
       ov.querySelector('#ckDone').onclick = close; };
     return true;
   }
+  /* Dec 31: questions from Coach Reef sent to athletes by name. LB.askQ = [{ id, who:[meIds], title, sub, qs:[{ k, t, s, type:'text'|'one'|'multi', opts, req }] }]. Answers save to A.askQ[id]. */
+  function askQCheck(push){
+    let list = null; try{ list = (typeof LB !== 'undefined' && LB && LB.askQ) || null; }catch(e){}
+    const me = localStorage.getItem('bb-me') || '';
+    if(!Array.isArray(list) || !me || document.getElementById('bbIntake') || (typeof isCoach === 'function' && isCoach())) return false;
+    A.askQ = A.askQ || {};
+    const C = list.find(c => c && c.id && Array.isArray(c.who) && c.who.includes(me) && Array.isArray(c.qs) && c.qs.length && !A.askQ[c.id]);
+    if(!C) return false;
+    const Q = C.qs, ans = {};
+    const ov = document.createElement('div'); ov.id = 'bbIntake';
+    ov.innerHTML = '<div class="iq-card"><p class="iq-k">Team BodyBox</p><h2>'+esc(C.title || 'A few questions from Coach Reef')+'</h2>'+(C.sub ? '<p class="iq-s">'+esc(C.sub)+'</p>' : '')+
+      Q.map(q => '<div class="iq-q" data-k="'+esc(q.k)+'"><b>'+esc(q.t)+(q.req ? '' : ' <span class="iq-opt">optional</span>')+'</b>'+(q.s ? '<small>'+esc(q.s)+'</small>' : '')+
+        (q.type === 'one' || q.type === 'multi' ? '<div class="iq-chips">'+(q.opts||[]).map(o => '<button type="button" data-ch="'+esc(q.k)+'" data-v="'+esc(o)+'" data-one="'+(q.type === 'one')+'" aria-pressed="false">'+esc(o)+'</button>').join('')+'</div>' : '<textarea rows="3" data-in="'+esc(q.k)+'"></textarea>')+'</div>').join('')+
+      '<p class="iq-err" id="iqErr"></p><button type="button" class="iq-go" id="aqGo">Send to Coach Reef</button><button type="button" class="iq-more" id="aqLater">Later</button></div>';
+    document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+    const close = () => { ov.remove(); document.body.style.overflow = ''; };
+    ov.addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if(!b) return; const k = b.dataset.ch, v = b.dataset.v;
+      if(b.dataset.one === 'true'){ ov.querySelectorAll('[data-ch]').forEach(x => { if(x.dataset.ch === k) x.setAttribute('aria-pressed', String(x === b)); }); ans[k] = v; }
+      else { const on = b.getAttribute('aria-pressed') !== 'true'; const cur = new Set(ans[k] || []); b.setAttribute('aria-pressed', String(on)); on ? cur.add(v) : cur.delete(v); ans[k] = [...cur]; }
+      ov.querySelector('#iqErr').textContent = ''; });
+    ov.querySelector('#aqLater').onclick = close;
+    ov.querySelector('#aqGo').onclick = () => {
+      ov.querySelectorAll('[data-in]').forEach(el => { ans[el.dataset.in] = el.value.trim().slice(0, 600); });
+      const miss = Q.filter(q => q.req && !(Array.isArray(ans[q.k]) ? ans[q.k].length : ans[q.k]));
+      ov.querySelectorAll('.iq-q').forEach(el => el.classList.toggle('miss', miss.some(q => q.k === el.dataset.k)));
+      if(miss.length){ ov.querySelector('#iqErr').textContent = 'Please answer: ' + miss.map(q => q.t.replace(/\?$/,'')).join(', ') + '.'; const f = ov.querySelector('.iq-q.miss'); if(f) f.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
+      A.askQ[C.id] = Object.assign({ at: new Date().toISOString() }, ans); saveA(); try{ push(); }catch(e){}
+      ov.querySelector('.iq-card').innerHTML = '<p class="iq-k">Team BodyBox</p><h2>Got it</h2><p class="iq-s">Thank you. I\'ll use this to set up your program.</p><button type="button" class="iq-go" id="aqDone">Go to my program</button>';
+      ov.querySelector('#aqDone').onclick = close; };
+    return true;
+  }
   /* Dec 26: "get started" questionnaire Reef can send to anyone by name, coaches included. LB.askStart = { id, who:[meIds] } */
   function startQCheck(push){
     let C = null; try{ C = (typeof LB !== 'undefined' && LB && LB.askStart) || null; }catch(e){}
@@ -5299,7 +5330,7 @@ if(Array.isArray(D.named)) D.named = D.named.filter(c => !/heavy weights/i.test(
       catch(e){ try{ await new Promise(r => setTimeout(r, 800 + Math.random()*800)); s = await ref.get(); }catch(x){ ref = null; return; } }
       if(s && s.exists){ const d = s.data(); if(d) try{ mergeIn(JSON.parse(JSON.stringify(d))); }catch(e){} }
       ready = true; pullCoach(); push();
-      setTimeout(() => { try{ if(startQCheck(push)) return; }catch(e){} try{ if(checkinCheck(push)) return; }catch(e){} try{ intakeCheck(push); }catch(e){} }, 1500); // Nov 26: one-time questionnaire (Dec 21: coach check-in first)
+      setTimeout(() => { try{ if(askQCheck(push)) return; }catch(e){} try{ if(startQCheck(push)) return; }catch(e){} try{ if(checkinCheck(push)) return; }catch(e){} try{ intakeCheck(push); }catch(e){} }, 1500); // Nov 26: one-time questionnaire (Dec 21: coach check-in first)
       setTimeout(() => { try{ musicPopCheck(push); }catch(e){} }, 2500); // Nov 26: music pop-up after the questionnaire
       setInterval(() => { if(document.visibilityState === 'visible') pullCoach(); }, 300000); let pcLast = Date.now(); document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && Date.now() - pcLast > 60000){ pcLast = Date.now(); pullCoach(); } }); /* Dec 4: was every 60s, reading the whole folder: too many reads */
       setInterval(push, 4000);
