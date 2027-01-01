@@ -1,0 +1,42 @@
+{
+ "title": "Athlete Comp \u00b7 Clean EMOM 12 + 3 x 8:00",
+ "who": "Christina",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "A. Clean EMOM 12 (no jerks)",
+   "steps": [
+    [
+     "M1-M4: 1 Hang Power Clean + 1 Front Squat @ 80 \u00b7 M5-M8: 1 Power Clean + 1 Front Squat @ 85 \u00b7 M9-M12: 1 Squat Clean @ 95",
+     60
+    ]
+   ],
+   "rounds": 12
+  },
+  {
+   "name": "Move to the machine",
+   "steps": [
+    [
+     "Rest",
+     120,
+     "rest"
+    ]
+   ]
+  },
+  {
+   "name": "B. 3 x 8:00 easy",
+   "rounds": 3,
+   "steps": [
+    [
+     "Easy bike, row or run",
+     480
+    ],
+    [
+     "Walk",
+     120,
+     "rest"
+    ]
+   ]
+  }
+ ]
+}

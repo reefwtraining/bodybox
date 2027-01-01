@@ -1,0 +1,22 @@
+{
+ "title": "Echo Bike Intervals \u00b7 5 Rounds",
+ "who": "Athlete Comp",
+ "gap": 5,
+ "parts": [
+  {
+   "name": "5 Rounds",
+   "rounds": 5,
+   "steps": [
+    [
+     "Max Cal Echo Bike",
+     45
+    ],
+    [
+     "Rest",
+     75,
+     "rest"
+    ]
+   ]
+  }
+ ]
+}
