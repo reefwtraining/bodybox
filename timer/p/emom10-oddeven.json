@@ -1,0 +1,21 @@
+{
+ "title": "EMOM 10 \u00b7 Odd / Even",
+ "who": "",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "EMOM 10",
+   "rounds": 5,
+   "steps": [
+    [
+     "Odd minute",
+     60
+    ],
+    [
+     "Even minute",
+     60
+    ]
+   ]
+  }
+ ]
+}
