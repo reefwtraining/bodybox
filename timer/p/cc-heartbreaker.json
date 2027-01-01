@@ -1,0 +1,31 @@
+{
+ "title": "Cupid's Clash \u00b7 Heartbreaker",
+ "who": "Keith + Story",
+ "gap": 10,
+ "parts": [
+  {
+   "name": "Together: 7:00 AMRAP",
+   "steps": [
+    [
+     "12 Wall Balls \u00b7 9 Knee Raises/T2B \u00b7 6 Snatches, switch every move",
+     420
+    ]
+   ]
+  },
+  {
+   "name": "Alone: 3 x 2:00 AMRAP (skip if you did it together)",
+   "rounds": 3,
+   "steps": [
+    [
+     "12-9-6 AMRAP",
+     120
+    ],
+    [
+     "Rest",
+     60,
+     "rest"
+    ]
+   ]
+  }
+ ]
+}
