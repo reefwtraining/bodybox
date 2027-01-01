@@ -1,0 +1,17 @@
+{
+ "title": "EMOM 12",
+ "who": "",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "EMOM 12",
+   "rounds": 12,
+   "steps": [
+    [
+     "Every minute",
+     60
+    ]
+   ]
+  }
+ ]
+}
