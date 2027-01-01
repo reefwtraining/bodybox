@@ -1,0 +1,17 @@
+{
+ "title": "Snatch EMOM 20",
+ "who": "RT Class",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "EMOM 20",
+   "rounds": 20,
+   "steps": [
+    [
+     "Lift",
+     60
+    ]
+   ]
+  }
+ ]
+}

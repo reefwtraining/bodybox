@@ -1,0 +1,22 @@
+{
+ "title": "5 Stations \u00b7 5:00 + 1:30",
+ "who": "RT Class",
+ "gap": 0,
+ "parts": [
+  {
+   "name": "Stations",
+   "rounds": 5,
+   "steps": [
+    [
+     "Station",
+     300
+    ],
+    [
+     "Transition",
+     90,
+     "rest"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "title": "T2B EMOM 10 + The Climb",
+ "who": "RT Class",
+ "gap": 10,
+ "parts": [
+  {
+   "name": "EMOM 10",
+   "rounds": 5,
+   "steps": [
+    [
+     "Odd: Kip swings + T2B",
+     60
+    ],
+    [
+     "Even: :20 Hollow Hold",
+     60
+    ]
+   ]
+  },
+  {
+   "name": "The Climb \u00b7 12:00 AMRAP",
+   "steps": [
+    [
+     "Ascending T2B + DB Snatch, row every round",
+     720
+    ]
+   ]
+  }
+ ]
+}
